@@ -1,0 +1,132 @@
+#if DEBUG
+import AppKit
+@testable import MacCoolerCore
+import SwiftUI
+
+/// Made-up data for the README screenshots; see scripts/screenshots.sh. Not part of release builds.
+@MainActor
+enum Demo {
+    static let output = ProcessInfo.processInfo.environment["MACCOOLER_SHOT"]
+
+    static func fill(_ model: Model) {
+        let gb: UInt64 = 1_000_000_000, mb: UInt64 = 1_048_576
+        model.isDemo = true
+
+        var memory = MemorySnapshot()
+        memory.total = 16 * 1024 * mb
+        memory.app = 6_900 * mb
+        memory.wired = 2_100 * mb
+        memory.compressed = 3_300 * mb
+        memory.cached = 3_400 * mb
+        memory.free = memory.total - memory.used - memory.cached
+        memory.swapUsed = 5_200 * mb
+        memory.bootDate = .now.addingTimeInterval(-17 * 86_400)
+        model.memory = memory
+
+        var pid: pid_t = 900_000
+        func processes(_ path: String, _ sizes: [UInt64]) -> [ProcessRecord] {
+            sizes.map { size in
+                pid += 1
+                return ProcessRecord(pid: pid, parent: 1, path: path, footprint: size * mb, started: .now)
+            }
+        }
+        let records = processes("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [900, 640, 410, 380])
+            + processes("/Applications/Xcode.app/Contents/MacOS/Xcode", [1_480])
+            + processes("/opt/homebrew/bin/node", [520, 310, 140])
+            + processes("/opt/homebrew/bin/postgres", [96, 60, 42])
+            + processes("/usr/local/bin/esbuild", [87])
+            + processes("/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock", [64, 210, 180, 150])
+        model.apps = ProcessTable.group(records, arguments: { _ in [] })
+
+        var storage = StorageOverview()
+        storage.capacity = 494 * gb
+        storage.free = 38 * gb
+        storage.preparedUpdate = true
+        storage.volumes = [("Data", 412), ("System", 14), ("Preboot", 19), ("Recovery", 3), ("VM", 8)].map {
+            Volume(id: $0.0, name: $0.0, role: $0.0, used: $0.1 * gb)
+        }
+        model.storage = storage
+
+        func item(_ kind: CleanupKind, _ title: String, _ megabytes: UInt64) -> CleanupItem {
+            var item = CleanupItem(kind: kind, path: "/demo/\(kind.rawValue)/\(title)", title: title)
+            item.bytes = megabytes * 1_000_000
+            return item
+        }
+        model.items = [
+            item(.appCache, "Tarayıcı", 2_840), item(.appCache, "Müzik", 910), item(.packageCache, "npm", 3_120),
+            item(.packageCache, "Gradle", 4_450), item(.log, "Eski günlükler", 260),
+            item(.buildOutput, "web/node_modules", 1_730), item(.buildOutput, "api/target", 5_900),
+            item(.tempSession, "Oturum 1", 1_400), item(.oldVersion, "Claude Code", 620),
+        ]
+        model.selected = Set(model.items.filter(\.kind.isSafe).map(\.id))
+        model.hasScanned = true
+
+        func file(_ path: String, _ gigabytes: Double) -> DiskNode {
+            DiskNode(path: path, bytes: UInt64(gigabytes * 1e9), isDirectory: false, category: .of(path))
+        }
+        func folder(_ path: String, _ children: [DiskNode], rest: Double = 0) -> DiskNode {
+            let remainder = UInt64(rest * 1e9)
+            return DiskNode(path: path, bytes: children.reduce(remainder) { $0 + $1.bytes }, isDirectory: true,
+                            children: children, remainder: remainder, category: children.first?.category ?? .other)
+        }
+        func home(_ root: String) -> DiskNode {
+            folder(root, [
+                folder(root + "/Movies", [
+                    file(root + "/Movies/tatil.mp4", 38), file(root + "/Movies/konser.mov", 24),
+                    file(root + "/Movies/sunum.mp4", 11), file(root + "/Movies/deneme.mov", 6)], rest: 2),
+                folder(root + "/Developer", [
+                    folder(root + "/Developer/web", [file(root + "/Developer/web/app.js", 9), file(root + "/Developer/web/map.json", 5)], rest: 1),
+                    folder(root + "/Developer/api", [file(root + "/Developer/api/server.o", 12), file(root + "/Developer/api/lib.a", 7)], rest: 1),
+                    folder(root + "/Developer/mobil", [file(root + "/Developer/mobil/app.dart", 8), file(root + "/Developer/mobil/cikti.apk", 4)])], rest: 1),
+                folder(root + "/Library", [
+                    file(root + "/Library/simulator.img", 21), file(root + "/Library/sdk.jar", 13), file(root + "/Library/index.db", 9)], rest: 6),
+                folder(root + "/Downloads", [
+                    file(root + "/Downloads/kurulum.dmg", 14), file(root + "/Downloads/arsiv.zip", 9), file(root + "/Downloads/yedek.tar", 6)], rest: 1),
+                folder(root + "/Pictures", [file(root + "/Pictures/album.heic", 16), file(root + "/Pictures/tarama.tiff", 5)], rest: 2),
+            ], rest: 3)
+        }
+        model.treePath = [home("/Users/demo")]
+        let root = folder(StorageBreakdown.dataVolume, [
+            folder(StorageBreakdown.dataVolume + "/Users", [home(StorageBreakdown.dataVolume + NSHomeDirectory())]),
+            file(StorageBreakdown.dataVolume + "/Applications", 61), file(StorageBreakdown.dataVolume + "/Library", 32),
+            file(StorageBreakdown.dataVolume + "/usr", 18), file(StorageBreakdown.dataVolume + "/opt", 9),
+            folder(StorageBreakdown.dataVolume + "/private", [file(StorageBreakdown.dataVolume + "/private/var", 12)]),
+        ], rest: 1.4)
+        model.breakdown = StorageBreakdown(scan: DiskScan(root: root, unreadable: 0), used: 412 * gb)
+
+        var battery = BatteryReading()
+        battery.charge = 76
+        battery.cycles = 214
+        battery.temperature = 31
+        battery.watts = -8.4
+        battery.minutesLeft = 412
+        model.battery = battery
+        model.batteryHealth = BatteryHealth(maximumCapacity: 93, isNormal: true)
+    }
+
+    /// Captures only this app's own window, then quits.
+    static func capture(to path: String) {
+        let dark = ProcessInfo.processInfo.environment["MACCOOLER_DARK"] == "1"
+        NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            guard let window = NSApp.windows.first(where: \.canBecomeMain) else { exit(1) }
+            window.setFrame(NSRect(x: 80, y: 60, width: 1_060, height: 760), display: true)
+            NSApp.setActivationPolicy(.regular)
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+            try? await Task.sleep(for: .seconds(1.5))
+            guard CGPreflightScreenCaptureAccess() else {
+                FileHandle.standardError.write(Data("Ekran kaydı izni yok\n".utf8))
+                exit(2)
+            }
+            let tool = Process()
+            tool.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            tool.arguments = ["-x", "-o", "-l\(window.windowNumber)", path]
+            try? tool.run()
+            tool.waitUntilExit()
+            exit(tool.terminationStatus)
+        }
+    }
+}
+#endif

@@ -1,0 +1,122 @@
+<div align="center">
+
+<img src="docs/icon.png" alt="" width="112">
+
+# Mac Cooler
+
+Shows what is slowing your Mac down and what is filling its disk.<br>Written in SwiftUI, no third-party dependencies, makes no network connections.
+
+![macOS 26+](https://img.shields.io/badge/macOS-26%2B-257DE0) ![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F47230) [![MIT](https://img.shields.io/badge/license-MIT-00B894)](LICENSE)
+
+[Türkçe](README.md) · **English**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png">
+  <img src="docs/overview-light.png" alt="Overview screen" width="820">
+</picture>
+
+</div>
+
+> The app's interface is currently in Turkish only.
+
+## What it does
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/memory-dark.png">
+  <img src="docs/memory-light.png" alt="Memory" width="100%">
+</picture>
+
+**Memory**<br>Lists the biggest memory users. For background processes such as <code>node</code> it shows the command and folder, so you can close the right one.
+
+</td>
+<td width="50%" valign="top">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/cleanup-dark.png">
+  <img src="docs/cleanup-light.png" alt="Cleanup" width="100%">
+</picture>
+
+**Cleanup**<br>Finds caches, old logs, build output and old tool versions. You choose what goes.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/map-dark.png">
+  <img src="docs/map-light.png" alt="Disk map" width="100%">
+</picture>
+
+**Disk map**<br>Draws folders as boxes sized by the space they take. Read-only.
+
+</td>
+<td width="50%" valign="top">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/system-dark.png">
+  <img src="docs/system-light.png" alt="System storage" width="100%">
+</picture>
+
+**System storage**<br>Breaks down used space, and shows the part it could not read on its own line.
+
+</td>
+</tr>
+</table>
+
+The **Battery** page shows health, cycles and temperature. The **Automation** page sets up regular cleanup and alerts, all off until you turn them on. A small summary sits in the menu bar.
+
+<sub>The data in the screenshots is made up.</sub>
+
+## Install
+
+Requires macOS 26 and Swift 6.2 (Xcode 26). There is no prebuilt download; build it from source:
+
+```sh
+git clone https://github.com/ahmetulkr/maccooler.git
+cd maccooler
+./scripts/build-app.sh
+open "dist/Mac Cooler.app"
+```
+
+Move the app to `/Applications` if you want it to open at login.
+
+**Full Disk Access** is optional. It lets the app measure the Trash and protected folders: System Settings > Privacy & Security > Full Disk Access. The app is signed ad hoc, so you may need to grant it again after rebuilding.
+
+## Safety rules
+
+**Deleting**
+- Only paths matching the allowlist in `CleanupPolicy` are removed. The rule is applied during the scan and again right before deletion.
+- Symlinks, other users' files, `com.apple.*` caches and system volumes are out of scope.
+- Items used by a running process are skipped.
+- Caches, old logs and the Trash's contents are **deleted permanently**. Everything else is moved to the Trash.
+
+**Closing processes**
+- macOS's own background processes are grouped under one row and cannot be closed.
+- Windowed apps get a normal quit request and can ask about unsaved work. Background processes close without asking.
+- Before closing, the app checks that the PID still belongs to the same process.
+
+**Why is there no "free up RAM" button?** `purge` only drops the disk cache. It does not return memory held by apps.
+
+## Development
+
+```sh
+swift test                  # tests
+./scripts/screenshots.sh    # images in docs/, needs screen recording permission
+```
+
+| Folder | Contents |
+|---|---|
+| `Sources/MacCoolerCore` | Measurement, cleanup rules, processes |
+| `Sources/MacCooler` | SwiftUI interface |
+| `Tests` | Core tests |
+
+[Issues](https://github.com/ahmetulkr/maccooler/issues) and pull requests are welcome. Please add a test when changing the deletion rules.
+
+## License
+
+[MIT](LICENSE)
