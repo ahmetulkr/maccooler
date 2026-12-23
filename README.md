@@ -4,41 +4,39 @@
 
 # Mac Cooler
 
-Mac'ini neyin yavaşlattığını ve diskini neyin doldurduğunu gösterir.<br>SwiftUI ile yazıldı, dış bağımlılığı yok, internete bağlanmaz.
+Shows what is slowing your Mac down and what is filling its disk.<br>Written in SwiftUI, no third-party dependencies, makes no network connections.
 
-![macOS 26+](https://img.shields.io/badge/macOS-26%2B-257DE0) ![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F47230) [![MIT](https://img.shields.io/badge/lisans-MIT-00B894)](LICENSE)
-
-**Türkçe** · [English](README.en.md)
+![macOS 26+](https://img.shields.io/badge/macOS-26%2B-257DE0) ![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F47230) [![MIT](https://img.shields.io/badge/license-MIT-00B894)](LICENSE)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/tr/overview-dark.png">
-  <img src="docs/tr/overview-light.png" alt="Genel Bakış ekranı" width="820">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/overview-dark.png">
+  <img src="docs/en/overview-light.png" alt="Overview screen" width="820">
 </picture>
 
 </div>
 
-## Neler yapar
+## What it does
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/tr/memory-dark.png">
-  <img src="docs/tr/memory-light.png" alt="Bellek" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/memory-dark.png">
+  <img src="docs/en/memory-light.png" alt="Memory" width="100%">
 </picture>
 
-**Bellek**<br>En çok bellek kullananları listeler. <code>node</code> gibi arka plan süreçlerinin komutunu ve klasörünü gösterir, istediğini kapatırsın.
+**Memory**<br>Lists the biggest memory users. For background processes such as <code>node</code> it shows the command and folder, so you can close the right one.
 
 </td>
 <td width="50%" valign="top">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/tr/cleanup-dark.png">
-  <img src="docs/tr/cleanup-light.png" alt="Temizlik" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/cleanup-dark.png">
+  <img src="docs/en/cleanup-light.png" alt="Cleanup" width="100%">
 </picture>
 
-**Temizlik**<br>Önbellek, eski günlük, derleme çıktısı ve eski araç sürümlerini bulur. Neyin gideceğini sen seçersin.
+**Cleanup**<br>Finds caches, old logs, build output and old tool versions. You choose what goes.
 
 </td>
 </tr>
@@ -46,33 +44,33 @@ Mac'ini neyin yavaşlattığını ve diskini neyin doldurduğunu gösterir.<br>S
 <td width="50%" valign="top">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/tr/map-dark.png">
-  <img src="docs/tr/map-light.png" alt="Disk Haritası" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/map-dark.png">
+  <img src="docs/en/map-light.png" alt="Disk map" width="100%">
 </picture>
 
-**Disk Haritası**<br>Klasörleri kapladıkları yere göre kutular halinde çizer. Yalnızca okur.
+**Disk map**<br>Draws folders as boxes sized by the space they take. Read-only.
 
 </td>
 <td width="50%" valign="top">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/tr/system-dark.png">
-  <img src="docs/tr/system-light.png" alt="Sistem Alanı" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/system-dark.png">
+  <img src="docs/en/system-light.png" alt="System storage" width="100%">
 </picture>
 
-**Sistem Alanı**<br>Dolu alanın dökümünü çıkarır. Okuyamadığı kısmı gizlemez, ayrı satırda gösterir.
+**System storage**<br>Breaks down used space, and shows the part it could not read on its own line.
 
 </td>
 </tr>
 </table>
 
-**Pil** sayfası sağlık, döngü ve sıcaklığı gösterir. **Otomatik** sayfası düzenli temizlik ve uyarıları ayarlar; hepsi sen açana kadar kapalıdır. Menü çubuğunda küçük bir özet durur.
+The **Battery** page shows health, cycles and temperature. The **Automation** page sets up regular cleanup and alerts, all off until you turn them on. A small summary sits in the menu bar.
 
-<sub>Görüntülerdeki veriler uydurmadır.</sub>
+<sub>The data in the screenshots is made up.</sub>
 
-## Kurulum
+## Install
 
-macOS 26 ve Swift 6.2 (Xcode 26) gerekir. Hazır indirme yok, kaynaktan derlenir:
+Requires macOS 26 and Swift 6.2 (Xcode 26). There is no prebuilt download; build it from source:
 
 ```sh
 git clone https://github.com/ahmetulkr/maccooler.git
@@ -81,47 +79,47 @@ cd maccooler
 open "dist/Mac Cooler.app"
 ```
 
-Oturum açılışında başlaması için uygulamayı `/Applications` klasörüne taşı.
+Move the app to `/Applications` if you want it to open at login.
 
-**Tam Disk Erişimi** isteğe bağlıdır. Verirsen Çöp Kutusu ve korumalı klasörler de ölçülebilir: Sistem Ayarları > Gizlilik ve Güvenlik > Tam Disk Erişimi. Uygulama ad hoc imzalı olduğu için yeniden derleyince izni tekrar vermen gerekebilir.
+**Full Disk Access** is optional. It lets the app measure the Trash and protected folders: System Settings > Privacy & Security > Full Disk Access. The app is signed ad hoc, so you may need to grant it again after rebuilding.
 
-## Diller
+## Languages
 
-Türkçe, İngilizce, Almanca, Fransızca ve İspanyolca. Uygulama macOS'in dilini izler. Yalnızca Mac Cooler'ın dilini değiştirmek için: Sistem Ayarları > Genel > Dil ve Bölge > Uygulamalar.
+English, Turkish, German, French and Spanish. The app follows the language of macOS. To change it for Mac Cooler only: System Settings > General > Language & Region > Applications.
 
-Yeni dil eklemek için `Localization/en.lproj` klasörünü kopyala, değerleri çevir ve pull request aç. Düzeltmeler de makbule geçer.
+To add a language, copy `Localization/en.lproj`, translate the values and open a pull request. Corrections are welcome too.
 
-## Güvenlik kuralları
+## Safety rules
 
-**Silme**
-- Yalnızca `CleanupPolicy` içindeki izin listesine uyan yollar silinir. Kural taramada ve silmeden hemen önce iki kez uygulanır.
-- Sembolik bağlantılar, başka kullanıcıya ait dosyalar, `com.apple.*` önbellekleri ve sistem birimleri kapsam dışıdır.
-- Çalışan bir sürecin kullandığı öğeler atlanır.
-- Önbellek, eski günlük ve Çöp Kutusu içeriği **kalıcı silinir**. Diğer her şey Çöp Kutusu'na taşınır.
+**Deleting**
+- Only paths matching the allowlist in `CleanupPolicy` are removed. The rule is applied during the scan and again right before deletion.
+- Symlinks, other users' files, `com.apple.*` caches and system volumes are out of scope.
+- Items used by a running process are skipped.
+- Caches, old logs and the Trash's contents are **deleted permanently**. Everything else is moved to the Trash.
 
-**Süreç kapatma**
-- macOS'in arka plan süreçleri Sistem altında toplanır ve kapatılamaz.
-- Pencereli uygulamalara normal çıkış isteği gider, kaydedilmemiş işi sorabilirler. Arka plan süreçleri sormadan kapanır.
-- Kapatmadan önce PID'nin hâlâ aynı sürece ait olduğu doğrulanır.
+**Closing processes**
+- macOS's own background processes are grouped under one row and cannot be closed.
+- Windowed apps get a normal quit request and can ask about unsaved work. Background processes close without asking.
+- Before closing, the app checks that the PID still belongs to the same process.
 
-**RAM "boşaltma" düğmesi neden yok?** `purge` yalnızca disk önbelleğini atar, uygulamaların tuttuğu belleği geri vermez.
+**Why is there no "free up RAM" button?** `purge` only drops the disk cache. It does not return memory held by apps.
 
-## Geliştirme
+## Development
 
 ```sh
-swift test                  # testler
-./scripts/screenshots.sh    # docs/ görüntüleri, ekran kaydı izni ister
+swift test                  # tests
+./scripts/screenshots.sh    # images in docs/, needs screen recording permission
 ```
 
-| Klasör | İçerik |
+| Folder | Contents |
 |---|---|
-| `Sources/MacCoolerCore` | Ölçüm, temizlik kuralları, süreçler |
-| `Sources/MacCooler` | SwiftUI arayüzü |
-| `Localization` | Çeviriler |
-| `Tests` | Çekirdek testleri |
+| `Sources/MacCoolerCore` | Measurement, cleanup rules, processes |
+| `Sources/MacCooler` | SwiftUI interface |
+| `Localization` | Translations |
+| `Tests` | Core tests |
 
-Hata bildirimi ve katkılar için [Issues](https://github.com/ahmetulkr/maccooler/issues) ve pull request açık. Silme kurallarını değiştiren katkılara test ekle.
+[Issues](https://github.com/ahmetulkr/maccooler/issues) and pull requests are welcome. Please add a test when changing the deletion rules.
 
-## Lisans
+## License
 
 [MIT](LICENSE)

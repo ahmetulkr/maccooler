@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 swift build
 dir="$(swift build --show-bin-path)"
 cp -R Localization/*.lproj "$dir/"
-for language in ${LANGUAGES:-tr en}; do
+for language in ${LANGUAGES:-en}; do
     mkdir -p "docs/$language"
     for section in ${*:-overview memory cleanup map system}; do
         for mode in light dark; do
