@@ -16,13 +16,24 @@ for points in [16, 32, 128, 256, 512] {
         let shape = NSBezierPath(roundedRect: tile, xRadius: s * 0.18, yRadius: s * 0.18)
         NSGradient(starting: NSColor(srgbRed: 0.05, green: 0.24, blue: 0.49, alpha: 1),
                    ending: NSColor(srgbRed: 0.20, green: 0.62, blue: 0.93, alpha: 1))!.draw(in: shape, angle: 90)
-        let config = NSImage.SymbolConfiguration(pointSize: s * 0.44, weight: .medium)
-            .applying(.init(paletteColors: [.white]))
-        let symbol = NSImage(systemSymbolName: "fan.fill", accessibilityDescription: nil)!
-            .withSymbolConfiguration(config)!
-        let size = symbol.size
-        symbol.draw(in: NSRect(x: (s - size.width) / 2, y: (s - size.height) / 2,
-                               width: size.width, height: size.height))
+        // Four curved blades around a hub, drawn on a unit circle.
+        NSColor.white.setFill()
+        for quarter in 0..<4 {
+            let blade = NSBezierPath()
+            blade.move(to: NSPoint(x: 0.10, y: 0.12))
+            blade.curve(to: NSPoint(x: 0.30, y: 0.95), controlPoint1: NSPoint(x: -0.22, y: 0.42),
+                        controlPoint2: NSPoint(x: -0.12, y: 0.98))
+            blade.curve(to: NSPoint(x: 0.16, y: 0.02), controlPoint1: NSPoint(x: 0.86, y: 0.88),
+                        controlPoint2: NSPoint(x: 0.62, y: 0.26))
+            blade.close()
+            let place = NSAffineTransform()
+            place.translateX(by: s / 2, yBy: s / 2)
+            place.scale(by: s * 0.29)
+            place.rotate(byDegrees: CGFloat(quarter) * 90)
+            place.transform(blade).fill()
+        }
+        let hub = s * 0.045
+        NSBezierPath(ovalIn: NSRect(x: s / 2 - hub, y: s / 2 - hub, width: hub * 2, height: hub * 2)).fill()
         NSGraphicsContext.current?.flushGraphics()
         let suffix = scale == 2 ? "@2x" : ""
         try bitmap.representation(using: .png, properties: [:])!

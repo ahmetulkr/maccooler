@@ -11,13 +11,11 @@ Shows what is slowing your Mac down and what is filling its disk.<br>Written in 
 [Türkçe](README.md) · **English**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png">
-  <img src="docs/overview-light.png" alt="Overview screen" width="820">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/overview-dark.png">
+  <img src="docs/en/overview-light.png" alt="Overview screen" width="820">
 </picture>
 
 </div>
-
-> The app's interface is currently in Turkish only.
 
 ## What it does
 
@@ -26,8 +24,8 @@ Shows what is slowing your Mac down and what is filling its disk.<br>Written in 
 <td width="50%" valign="top">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/memory-dark.png">
-  <img src="docs/memory-light.png" alt="Memory" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/memory-dark.png">
+  <img src="docs/en/memory-light.png" alt="Memory" width="100%">
 </picture>
 
 **Memory**<br>Lists the biggest memory users. For background processes such as <code>node</code> it shows the command and folder, so you can close the right one.
@@ -36,8 +34,8 @@ Shows what is slowing your Mac down and what is filling its disk.<br>Written in 
 <td width="50%" valign="top">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/cleanup-dark.png">
-  <img src="docs/cleanup-light.png" alt="Cleanup" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/cleanup-dark.png">
+  <img src="docs/en/cleanup-light.png" alt="Cleanup" width="100%">
 </picture>
 
 **Cleanup**<br>Finds caches, old logs, build output and old tool versions. You choose what goes.
@@ -48,8 +46,8 @@ Shows what is slowing your Mac down and what is filling its disk.<br>Written in 
 <td width="50%" valign="top">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/map-dark.png">
-  <img src="docs/map-light.png" alt="Disk map" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/map-dark.png">
+  <img src="docs/en/map-light.png" alt="Disk map" width="100%">
 </picture>
 
 **Disk map**<br>Draws folders as boxes sized by the space they take. Read-only.
@@ -58,8 +56,8 @@ Shows what is slowing your Mac down and what is filling its disk.<br>Written in 
 <td width="50%" valign="top">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/system-dark.png">
-  <img src="docs/system-light.png" alt="System storage" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/system-dark.png">
+  <img src="docs/en/system-light.png" alt="System storage" width="100%">
 </picture>
 
 **System storage**<br>Breaks down used space, and shows the part it could not read on its own line.
@@ -87,6 +85,12 @@ Move the app to `/Applications` if you want it to open at login.
 
 **Full Disk Access** is optional. It lets the app measure the Trash and protected folders: System Settings > Privacy & Security > Full Disk Access. The app is signed ad hoc, so you may need to grant it again after rebuilding.
 
+## Languages
+
+English, Turkish, German, French and Spanish. The app follows the language of macOS. To change it for Mac Cooler only: System Settings > General > Language & Region > Applications.
+
+To add a language, copy `Localization/en.lproj`, translate the values and open a pull request. Corrections are welcome too.
+
 ## Safety rules
 
 **Deleting**
@@ -113,6 +117,7 @@ swift test                  # tests
 |---|---|
 | `Sources/MacCoolerCore` | Measurement, cleanup rules, processes |
 | `Sources/MacCooler` | SwiftUI interface |
+| `Localization` | Translations |
 | `Tests` | Core tests |
 
 [Issues](https://github.com/ahmetulkr/maccooler/issues) and pull requests are welcome. Please add a test when changing the deletion rules.

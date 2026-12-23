@@ -6,33 +6,33 @@ struct BatteryPage: View {
     @Environment(Model.self) private var model
 
     var body: some View {
-        Page(title: "Pil", subtitle: "Pilin durumu ve ömrünü uzatmak için yapabileceklerin.") {
+        Page(title: L("Pil"), subtitle: L("Pilin durumu ve ömrünü uzatmak için yapabileceklerin.")) {
             if let battery = model.battery {
                 HStack(alignment: .top, spacing: 18) {
                     Card {
-                        figure("Pil sağlığı", model.batteryHealth?.maximumCapacity.map { "%\($0)" } ?? "–",
-                               "Yeni haline göre tuttuğu en yüksek kapasite")
+                        figure(L("Pil sağlığı"), model.batteryHealth?.maximumCapacity.map(percent) ?? "–",
+                               L("Yeni haline göre tuttuğu en yüksek kapasite"))
                     }
-                    Card { figure("Şarj", "%\(battery.charge)", status(battery)) }
+                    Card { figure(L("Şarj"), percent(battery.charge), status(battery)) }
                 }
-                Card(title: "Ayrıntılar") {
+                Card(title: L("Ayrıntılar")) {
                     VStack(alignment: .leading, spacing: 6) {
-                        LabeledContent("Döngü sayısı", value: "\(battery.cycles) / \(battery.designCycles)")
+                        LabeledContent(L("Döngü sayısı"), value: "\(battery.cycles) / \(battery.designCycles)")
                         ProgressView(value: min(1, Double(battery.cycles) / Double(battery.designCycles)))
                             .tint(Palette.blue).accessibilityHidden(true)
                     }
                     if let normal = model.batteryHealth?.isNormal {
-                        LabeledContent("Durum", value: normal ? "Normal" : "Servis önerilir")
+                        LabeledContent(L("Durum"), value: normal ? L("Normal") : L("Servis önerilir"))
                     }
                     if let temperature = battery.temperature {
-                        LabeledContent("Sıcaklık", value: "\(Int(temperature.rounded())) °C")
+                        LabeledContent(L("Sıcaklık"), value: "\(Int(temperature.rounded())) °C")
                     }
-                    LabeledContent(battery.watts < 0 ? "Anlık tüketim" : "Pile giren güç",
+                    LabeledContent(battery.watts < 0 ? L("Anlık tüketim") : L("Pile giren güç"),
                                    value: abs(battery.watts).formatted(
-                                    .number.precision(.fractionLength(1)).locale(Locale(identifier: "tr_TR"))) + " W")
+                                    .number.precision(.fractionLength(1)).locale(appLocale)) + " W")
                 }
                 .monospacedDigit()
-                Card(title: "Öneriler") {
+                Card(title: L("Öneriler")) {
                     let advice = BatteryAdvisor.advice(
                         battery, health: model.batteryHealth ?? .init(),
                         lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled,
@@ -43,20 +43,20 @@ struct BatteryPage: View {
                             EmptyView()
                         }
                     }
-                    Button("Pil Ayarlarını Aç") { Model.openSettings("com.apple.Battery-Settings.extension") }
+                    Button(L("Pil Ayarlarını Aç")) { Model.openSettings("com.apple.Battery-Settings.extension") }
                 }
             } else {
-                ContentUnavailableView("Bu Mac'te pil bulunamadı", systemImage: "battery.slash")
+                ContentUnavailableView(L("Bu Mac'te pil bulunamadı"), systemImage: "battery.slash")
             }
         }
         .task { await model.refreshBatteryHealth() }
     }
 
     private func status(_ battery: BatteryReading) -> String {
-        let time = battery.minutesLeft.map { "\($0 / 60) sa \($0 % 60) dk" }
-        if battery.isCharging { return "Şarj oluyor" + (time.map { ", dolmasına \($0)" } ?? "") }
-        if battery.isPluggedIn { return "Prizde, şarj olmuyor" }
-        return "Pilde" + (time.map { ", yaklaşık \($0) kaldı" } ?? "")
+        let time = battery.minutesLeft.map { L("\($0 / 60) sa \($0 % 60) dk") }
+        if battery.isCharging { return L("Şarj oluyor") + (time.map { L(", dolmasına \($0)") } ?? "") }
+        if battery.isPluggedIn { return L("Prizde, şarj olmuyor") }
+        return L("Pilde") + (time.map { L(", yaklaşık \($0) kaldı") } ?? "")
     }
 
     private func figure(_ title: String, _ value: String, _ note: String) -> some View {
@@ -93,49 +93,49 @@ struct AutomationPage: View {
 
     var body: some View {
         @Bindable var pilot = model.pilot
-        Page(title: "Otomatik", subtitle: "Mac Cooler açıkken, pencere kapalı olsa da çalışır.") {
+        Page(title: L("Otomatik"), subtitle: L("Mac Cooler açıkken, pencere kapalı olsa da çalışır.")) {
             Card {
-                setting("Oturum açınca başlat", pilot.isInstalled
-                        ? "Pencere açılmaz, yalnızca menü çubuğunda durur."
-                        : "Önce Mac Cooler'ı Uygulamalar klasörüne taşı ve oradan aç.",
+                setting(L("Oturum açınca başlat"), pilot.isInstalled
+                        ? L("Pencere açılmaz, yalnızca menü çubuğunda durur.")
+                        : L("Önce Mac Cooler'ı Uygulamalar klasörüne taşı ve oradan aç."),
                         Binding(get: { pilot.opensAtLogin }, set: { pilot.setOpensAtLogin($0) }))
                     .disabled(!pilot.isInstalled && !pilot.opensAtLogin)
                 Divider()
-                setting("Önbellekleri düzenli temizle",
-                        "Yalnızca \"Güvenle silinebilir\" grubu, kalıcı olarak silinir. Açık uygulamalar atlanır. İlk temizlik hemen yapılır.",
+                setting(L("Önbellekleri düzenli temizle"),
+                        L("Yalnızca \"Güvenle silinebilir\" grubu, kalıcı olarak silinir. Açık uygulamalar atlanır. İlk temizlik hemen yapılır."),
                         $clean)
                 if clean {
-                    Picker("Sıklık", selection: $days) {
-                        Text("Her gün").tag(1)
-                        Text("Haftada bir").tag(7)
-                        Text("Ayda bir").tag(30)
+                    Picker(L("Sıklık"), selection: $days) {
+                        Text(L("Her gün")).tag(1)
+                        Text(L("Haftada bir")).tag(7)
+                        Text(L("Ayda bir")).tag(30)
                     }
                     .pickerStyle(.segmented).frame(maxWidth: 360)
                 }
                 Divider()
-                setting("Unutulmuş gizli tarayıcıları kapat",
-                        "12 saatten uzun süredir penceresiz çalışanlar kapatılır. Uzun süren otomasyonların varsa kapalı tut.",
+                setting(L("Unutulmuş gizli tarayıcıları kapat"),
+                        L("12 saatten uzun süredir penceresiz çalışanlar kapatılır. Uzun süren otomasyonların varsa kapalı tut."),
                         $headless)
                 Divider()
-                setting("Beni uyar",
-                        "Bellek 5 dakika boyunca yetmezse ya da boş disk %10'un altına inerse bildirim gelir.",
+                setting(L("Beni uyar"),
+                        L("Bellek 5 dakika boyunca yetmezse ya da boş disk %10'un altına inerse bildirim gelir."),
                         Binding(get: { alerts }, set: { on in
                             guard on else { alerts = false; return }
                             Task { alerts = await pilot.requestAlerts() }
                         }))
             }
-            Card(title: "Yapılanlar") {
+            Card(title: L("Yapılanlar")) {
                 if pilot.log.isEmpty {
-                    Text("Henüz otomatik işlem yapılmadı.").foregroundStyle(.secondary)
+                    Text(L("Henüz otomatik işlem yapılmadı.")).foregroundStyle(.secondary)
                 }
                 ForEach(Array(pilot.log.enumerated()), id: \.offset) { Text($0.element).monospacedDigit() }
             }
-            Text("Açık uygulamalar kendiliğinden kapatılmaz: kaydedilmemiş işin kaybolabilir. Derleme çıktıları ve Çöp Kutusu da otomatik temizliğe girmez.")
+            Text(L("Açık uygulamalar kendiliğinden kapatılmaz: kaydedilmemiş işin kaybolabilir. Derleme çıktıları ve Çöp Kutusu da otomatik temizliğe girmez."))
                 .font(.caption).foregroundStyle(.secondary)
         }
-        .alert("Otomatik", isPresented: Binding(
+        .alert(L("Otomatik"), isPresented: Binding(
             get: { pilot.problem != nil }, set: { if !$0 { pilot.problem = nil } })) {
-            Button("Tamam") {}
+            Button(L("Tamam")) {}
         } message: { Text(pilot.problem ?? "") }
     }
 

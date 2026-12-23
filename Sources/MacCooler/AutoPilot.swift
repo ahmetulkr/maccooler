@@ -31,7 +31,7 @@ final class AutoPilot: NSObject, UNUserNotificationCenterDelegate {
             let stale = Automation.staleHeadless(hidden.headlessRoots)
                 .filter { headlessAttempts.insert($0.pid).inserted }
             let closed = stale.filter(ProcessTable.terminateHeadless).count
-            if closed > 0 { record("\(closed) unutulmuş gizli tarayıcı kapatıldı") }
+            if closed > 0 { record(L("\(closed) unutulmuş gizli tarayıcı kapatıldı")) }
         }
         if settings.bool(forKey: AutoKey.alerts) { alert(model) }
         if settings.bool(forKey: AutoKey.clean) {
@@ -40,8 +40,8 @@ final class AutoPilot: NSObject, UNUserNotificationCenterDelegate {
             if Automation.isCleanupDue(last: last, everyDays: days),
                let report = await model.cleanSafeItems() {
                 settings.set(Date.now, forKey: AutoKey.lastClean)
-                let skipped = report.failures.isEmpty ? "" : ", \(report.failures.count) öğe atlandı"
-                record("\(report.deleted.size) önbellek temizlendi\(skipped)")
+                let skipped = report.failures.isEmpty ? "" : L(", \(report.failures.count) öğe atlandı")
+                record(L("\(report.deleted.size) önbellek temizlendi\(skipped)"))
             }
         }
     }
@@ -49,17 +49,17 @@ final class AutoPilot: NSObject, UNUserNotificationCenterDelegate {
     private func alert(_ model: Model) {
         if memoryGate.update(active: model.memory.isBottlenecked) {
             let top = model.apps.first { !model.quittable($0).isEmpty }
-            let hint = top.map { " En çok kullanan: \($0.name), \($0.footprint.memorySize)." } ?? ""
-            notify("Bellek yetmiyor", "Kullanmadığın uygulamaları kapat.\(hint)")
+            let hint = top.map { L(" En çok kullanan: \($0.name), \($0.footprint.memorySize).") } ?? ""
+            notify(L("Bellek yetmiyor"), L("Kullanmadığın uygulamaları kapat.\(hint)"))
         }
         let free = Disk.freeSpace(), capacity = model.storage.capacity
         if diskGate.update(active: capacity > 0 && free < capacity / 10) {
-            notify("Disk dolmak üzere", "\(free.size) boş alan kaldı.")
+            notify(L("Disk dolmak üzere"), L("\(free.size) boş alan kaldı."))
         }
     }
 
     private func record(_ text: String) {
-        let time = Date.now.formatted(.dateTime.day().month().hour().minute().locale(Locale(identifier: "tr_TR")))
+        let time = Date.now.formatted(.dateTime.day().month().hour().minute().locale(appLocale))
         log = Array(([time + ": " + text] + log).prefix(20))
         UserDefaults.standard.set(log, forKey: AutoKey.log)
     }
@@ -70,11 +70,11 @@ final class AutoPilot: NSObject, UNUserNotificationCenterDelegate {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            problem = "Girişte açılma ayarlanamadı: \(error.localizedDescription)"
+            problem = L("Girişte açılma ayarlanamadı: \(error.localizedDescription)")
         }
         opensAtLogin = SMAppService.mainApp.status == .enabled
         if on, SMAppService.mainApp.status == .requiresApproval {
-            problem = "macOS onay istiyor: Sistem Ayarları > Genel > Açılış Öğeleri'nden Mac Cooler'a izin ver."
+            problem = L("macOS onay istiyor: Sistem Ayarları > Genel > Açılış Öğeleri'nden Mac Cooler'a izin ver.")
         }
     }
 
@@ -82,7 +82,7 @@ final class AutoPilot: NSObject, UNUserNotificationCenterDelegate {
     func requestAlerts() async -> Bool {
         let center = UNUserNotificationCenter.current()
         let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
-        if !granted { problem = "Bildirim izni yok. Sistem Ayarları > Bildirimler'den Mac Cooler'a izin ver." }
+        if !granted { problem = L("Bildirim izni yok. Sistem Ayarları > Bildirimler'den Mac Cooler'a izin ver.") }
         return granted
     }
 

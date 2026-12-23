@@ -72,17 +72,17 @@ enum Demo {
         func home(_ root: String) -> DiskNode {
             folder(root, [
                 folder(root + "/Movies", [
-                    file(root + "/Movies/tatil.mp4", 38), file(root + "/Movies/konser.mov", 24),
-                    file(root + "/Movies/sunum.mp4", 11), file(root + "/Movies/deneme.mov", 6)], rest: 2),
+                    file(root + "/Movies/holiday.mp4", 38), file(root + "/Movies/concert.mov", 24),
+                    file(root + "/Movies/keynote.mp4", 11), file(root + "/Movies/clip.mov", 6)], rest: 2),
                 folder(root + "/Developer", [
                     folder(root + "/Developer/web", [file(root + "/Developer/web/app.js", 9), file(root + "/Developer/web/map.json", 5)], rest: 1),
                     folder(root + "/Developer/api", [file(root + "/Developer/api/server.o", 12), file(root + "/Developer/api/lib.a", 7)], rest: 1),
-                    folder(root + "/Developer/mobil", [file(root + "/Developer/mobil/app.dart", 8), file(root + "/Developer/mobil/cikti.apk", 4)])], rest: 1),
+                    folder(root + "/Developer/mobile", [file(root + "/Developer/mobile/app.dart", 8), file(root + "/Developer/mobile/release.apk", 4)])], rest: 1),
                 folder(root + "/Library", [
                     file(root + "/Library/simulator.img", 21), file(root + "/Library/sdk.jar", 13), file(root + "/Library/index.db", 9)], rest: 6),
                 folder(root + "/Downloads", [
-                    file(root + "/Downloads/kurulum.dmg", 14), file(root + "/Downloads/arsiv.zip", 9), file(root + "/Downloads/yedek.tar", 6)], rest: 1),
-                folder(root + "/Pictures", [file(root + "/Pictures/album.heic", 16), file(root + "/Pictures/tarama.tiff", 5)], rest: 2),
+                    file(root + "/Downloads/installer.dmg", 14), file(root + "/Downloads/archive.zip", 9), file(root + "/Downloads/backup.tar", 6)], rest: 1),
+                folder(root + "/Pictures", [file(root + "/Pictures/album.heic", 16), file(root + "/Pictures/scan.tiff", 5)], rest: 2),
             ], rest: 3)
         }
         model.treePath = [home("/Users/demo")]

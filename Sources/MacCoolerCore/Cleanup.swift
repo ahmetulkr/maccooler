@@ -181,7 +181,7 @@ public struct CleanupPolicy: Sendable {
             }
         }
         items += buildOutputs()
-        var trash = CleanupItem(kind: .trash, path: home + "/.Trash", title: "Çöp Kutusu")
+        var trash = CleanupItem(kind: .trash, path: home + "/.Trash", title: L("Çöp Kutusu"))
         trash.children = children(trash.path).filter { $0 != ".DS_Store" }
         if !trash.children.isEmpty { items.append(trash) }
         return items.filter(allows)
@@ -283,18 +283,18 @@ public struct Cleaner: Sendable {
         // The Trash goes first so items moved there in this same run stay recoverable.
         for item in items.filter({ $0.kind == .trash }) + items.filter({ $0.kind != .trash }) {
             guard policy.allows(item) else {
-                report.failures.append((item.title, "Güvenlik kuralına uymuyor, atlandı"))
+                report.failures.append((item.title, L("Güvenlik kuralına uymuyor, atlandı")))
                 continue
             }
             guard !usage.isUsing(item) else {
-                report.failures.append((item.title, "Şu anda kullanılıyor, atlandı"))
+                report.failures.append((item.title, L("Şu anda kullanılıyor, atlandı")))
                 continue
             }
             if item.kind == .log || item.kind == .tempSession {
                 var fresh = item
                 fresh.newest = Disk.measure(item.path).newest
                 guard policy.isOldEnough(fresh) else {
-                    report.failures.append((item.title, "Taramadan sonra değişti, atlandı"))
+                    report.failures.append((item.title, L("Taramadan sonra değişti, atlandı")))
                     continue
                 }
             }
@@ -332,21 +332,21 @@ public struct LargeArea: Identifiable, Sendable {
     public var bytes: UInt64 = 0
 
     static let known: [(String, String, String)] = [
-        ("Android emülatörleri", "~/.android/avd", "Android Studio, Device Manager üzerinden silinir. İçindeki uygulama verisi de gider."),
-        ("Android SDK", "~/Library/Android/sdk", "Eski NDK ve sistem imajları SDK Manager üzerinden kaldırılır."),
-        ("iOS simülatörleri", "~/Library/Developer/CoreSimulator", "Xcode, Devices and Simulators üzerinden kullanılmayanı sil."),
-        ("Xcode DerivedData", "~/Library/Developer/Xcode/DerivedData", "Derleme çıktısı. Xcode kapalıyken silinebilir, yeniden oluşur."),
-        (".NET (sistem)", "/usr/local/share/dotnet", "Eski SDK ve paket sürümleri birikir. Microsoft'un dotnet-core-uninstall aracıyla kaldır."),
-        (".NET (kullanıcı)", "~/.dotnet", "Sistemdeki .NET ile çift kurulum olabilir. dotnet --info hangisinin kullanıldığını gösterir."),
-        ("Adobe ortak dosyaları", "/Library/Application Support/Adobe", "Adobe kullanmıyorsan Creative Cloud kaldırıcısını çalıştır."),
-        ("Logitech Options+", "/Library/Application Support/Logi", "Logitech aygıtı kullanmıyorsan uygulamanın kaldırıcısını çalıştır."),
-        ("Python sürümleri", "/Library/Frameworks/Python.framework", "Kullanmadığın eski sürümler kaldırılabilir."),
-        ("Cursor eklentileri", "~/.cursor/extensions", "Eklentilerin eski sürümleri birikmiş olabilir. Cursor içinden kaldır."),
-        ("Flutter SDK", "~/flutter", "Flutter kullanmıyorsan kaldırılabilir."),
-        ("Steam", "~/Library/Application Support/Steam", "Oyunları Steam içinden kaldır."),
-        ("iPhone/iPad yedekleri", "~/Library/Application Support/MobileSync/Backup", "Finder, Yedekleri Yönet üzerinden sil."),
-        ("İndirilenler", "~/Downloads", "Eski kurulum dosyalarını gözden geçir."),
-        ("Filmler", "~/Movies", "Büyük videoları harici diske taşı."),
+        (L("Android emülatörleri"), "~/.android/avd", L("Android Studio, Device Manager üzerinden silinir. İçindeki uygulama verisi de gider.")),
+        ("Android SDK", "~/Library/Android/sdk", L("Eski NDK ve sistem imajları SDK Manager üzerinden kaldırılır.")),
+        (L("iOS simülatörleri"), "~/Library/Developer/CoreSimulator", L("Xcode, Devices and Simulators üzerinden kullanılmayanı sil.")),
+        ("Xcode DerivedData", "~/Library/Developer/Xcode/DerivedData", L("Derleme çıktısı. Xcode kapalıyken silinebilir, yeniden oluşur.")),
+        (L(".NET (sistem)"), "/usr/local/share/dotnet", L("Eski SDK ve paket sürümleri birikir. Microsoft'un dotnet-core-uninstall aracıyla kaldır.")),
+        (L(".NET (kullanıcı)"), "~/.dotnet", L("Sistemdeki .NET ile çift kurulum olabilir. dotnet --info hangisinin kullanıldığını gösterir.")),
+        (L("Adobe ortak dosyaları"), "/Library/Application Support/Adobe", L("Adobe kullanmıyorsan Creative Cloud kaldırıcısını çalıştır.")),
+        ("Logitech Options+", "/Library/Application Support/Logi", L("Logitech aygıtı kullanmıyorsan uygulamanın kaldırıcısını çalıştır.")),
+        (L("Python sürümleri"), "/Library/Frameworks/Python.framework", L("Kullanmadığın eski sürümler kaldırılabilir.")),
+        (L("Cursor eklentileri"), "~/.cursor/extensions", L("Eklentilerin eski sürümleri birikmiş olabilir. Cursor içinden kaldır.")),
+        ("Flutter SDK", "~/flutter", L("Flutter kullanmıyorsan kaldırılabilir.")),
+        ("Steam", "~/Library/Application Support/Steam", L("Oyunları Steam içinden kaldır.")),
+        (L("iPhone/iPad yedekleri"), "~/Library/Application Support/MobileSync/Backup", L("Finder, Yedekleri Yönet üzerinden sil.")),
+        (L("İndirilenler"), "~/Downloads", L("Eski kurulum dosyalarını gözden geçir.")),
+        (L("Filmler"), "~/Movies", L("Büyük videoları harici diske taşı.")),
     ]
 
     public static func measureAll() async -> [LargeArea] {

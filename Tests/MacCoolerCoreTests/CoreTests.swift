@@ -354,3 +354,26 @@ private let idle = UsageIndex(names: [], paths: [])
     #expect(result.unaccounted == 200)
     #expect(StorageBreakdown(scan: scan, used: 900, minimum: 100).unaccounted == 0)
 }
+
+@Test func translationsCoverTheSameTexts() throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent().appendingPathComponent("Localization")
+    func table(_ language: String) throws -> [String: String] {
+        let data = try Data(contentsOf: root.appendingPathComponent("\(language).lproj/Localizable.strings"))
+        return try #require(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: String])
+    }
+    func placeholders(_ text: String) -> [String] {
+        text.matches(of: #/%(?:\d\$)?(@|lld)/#).map { String($0.1) }.sorted()
+    }
+    let source = try table("tr")
+    let languages = try FileManager.default.contentsOfDirectory(atPath: root.path)
+        .filter { $0.hasSuffix(".lproj") }.map { String($0.dropLast(6)) }
+    #expect(languages.count >= 5)
+    for language in languages {
+        let translated = try table(language)
+        #expect(Set(translated.keys) == Set(source.keys), "\(language)")
+        for (key, value) in translated {
+            #expect(!value.isEmpty && placeholders(key) == placeholders(value), "\(language): \(key)")
+        }
+    }
+}

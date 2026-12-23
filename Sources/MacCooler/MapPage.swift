@@ -5,10 +5,10 @@ import SwiftUI
 extension FileCategory {
     var title: String {
         switch self {
-        case .media: "Medya"
-        case .code: "Kod ve kitaplık"
-        case .archive: "Arşiv ve disk imajı"
-        case .other: "Diğer"
+        case .media: L("Medya")
+        case .code: L("Kod ve kitaplık")
+        case .archive: L("Arşiv ve disk imajı")
+        case .other: L("Diğer")
         }
     }
     var color: Color {
@@ -26,16 +26,16 @@ struct MapPage: View {
     @State private var hovered: DiskNode?
 
     var body: some View {
-        Page(title: "Disk Haritası", subtitle: "Her kutu bir dosya ya da klasör. Kutu ne kadar büyükse o kadar yer kaplıyor.") {
+        Page(title: L("Disk Haritası"), subtitle: L("Her kutu bir dosya ya da klasör. Kutu ne kadar büyükse o kadar yer kaplıyor.")) {
             HStack {
-                Button("Ev Klasörü") { model.scanTree(NSHomeDirectory()) }
-                Button("Tüm Disk") { model.scanTree("/System/Volumes/Data") }
-                Button("Klasör Seç…", action: chooseFolder)
+                Button(L("Ev Klasörü")) { model.scanTree(NSHomeDirectory()) }
+                Button(L("Tüm Disk")) { model.scanTree("/System/Volumes/Data") }
+                Button(L("Klasör Seç…"), action: chooseFolder)
                 Spacer()
                 if model.isScanningTree {
                     ProgressView().controlSize(.small)
                     Text(model.treeProgress.size).monospacedDigit().foregroundStyle(.secondary)
-                    Button("Durdur") { model.cancelTree() }
+                    Button(L("Durdur")) { model.cancelTree() }
                 }
             }
             if let node = model.treePath.last {
@@ -53,17 +53,17 @@ struct MapPage: View {
                     }
                     .font(.callout)
                     Text(hovered.map { "\($0.bytes.size)   \($0.path)" }
-                         ?? "Ayrıntı için kutunun üstüne gel, içine girmek için tıkla. Kapalı klasörler en çok yer tutan türün rengindedir.")
+                         ?? L("Ayrıntı için kutunun üstüne gel, içine girmek için tıkla. Kapalı klasörler en çok yer tutan türün rengindedir."))
                         .font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 }
                 contents(node)
                 if model.treeUnreadable > 0 {
-                    Text("\(model.treeUnreadable) klasör izin olmadığı için okunamadı, toplamlara dahil değil.")
+                    Text(L("\(model.treeUnreadable) klasör izin olmadığı için okunamadı, toplamlara dahil değil."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             } else if !model.isScanningTree {
-                ContentUnavailableView("Taranacak yeri seç", systemImage: "square.grid.3x3.square",
-                                       description: Text("Tarama yalnızca okur. macOS bazı klasörler için izin sorabilir."))
+                ContentUnavailableView(L("Taranacak yeri seç"), systemImage: "square.grid.3x3.square",
+                                       description: Text(L("Tarama yalnızca okur. macOS bazı klasörler için izin sorabilir.")))
                     .frame(maxWidth: .infinity, minHeight: 320)
             }
         }
@@ -98,10 +98,10 @@ struct MapPage: View {
                     }
                     Spacer()
                     Text((Double(child.bytes) / Double(max(1, node.bytes)))
-                        .formatted(.percent.precision(.fractionLength(0)).locale(Locale(identifier: "tr_TR"))))
+                        .formatted(.percent.precision(.fractionLength(0)).locale(appLocale)))
                         .foregroundStyle(.secondary)
                     Text(child.bytes.size).monospacedDigit().frame(width: 84, alignment: .trailing)
-                    Button("Finder'da Göster", systemImage: "magnifyingglass") { Model.reveal(child.path) }
+                    Button(L("Finder'da Göster"), systemImage: "magnifyingglass") { Model.reveal(child.path) }
                         .labelStyle(.iconOnly).buttonStyle(.borderless).help(child.path)
                 }
                 .lineLimit(1)
@@ -109,7 +109,7 @@ struct MapPage: View {
             let rest = node.children.dropFirst(25).reduce(node.remainder) { $0 + $1.bytes }
             if rest > 0 {
                 HStack {
-                    Text("Küçük dosyalar ve kalanlar")
+                    Text(L("Küçük dosyalar ve kalanlar"))
                     Spacer()
                     Text(rest.size).monospacedDigit()
                 }
@@ -128,7 +128,7 @@ struct MapPage: View {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.prompt = "Tara"
+        panel.prompt = L("Tara")
         if panel.runModal() == .OK, let url = panel.url { model.scanTree(url.path) }
     }
 }
@@ -166,10 +166,10 @@ private struct TreemapView: View {
             }
             .onChange(of: proxy.size, initial: true) { _, size in rebuild(size) }
             .onChange(of: ObjectIdentifier(node)) { rebuild(proxy.size) }
-            .accessibilityLabel("\(node.name) disk haritası. İçerik aşağıda liste olarak da var.")
+            .accessibilityLabel(L("\(node.name) disk haritası. İçerik aşağıda liste olarak da var."))
         }
         .contextMenu {
-            if let hovered { Button("Finder'da Göster") { Model.reveal(hovered.path) } }
+            if let hovered { Button(L("Finder'da Göster")) { Model.reveal(hovered.path) } }
         }
     }
 

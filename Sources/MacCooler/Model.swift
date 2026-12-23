@@ -205,7 +205,7 @@ final class Model {
     func quit(_ usage: AppUsage) {
         // A normal quit request: the app can still ask to save open work.
         let accepted = quittable(usage).map { $0.terminate() }
-        if !accepted.contains(true) { notice = "\(usage.name) kapatma isteğini kabul etmedi." }
+        if !accepted.contains(true) { notice = L("\(usage.name) kapatma isteğini kabul etmedi.") }
         Task { try? await Task.sleep(for: .seconds(2)); await refreshMemory() }
     }
 
@@ -223,7 +223,7 @@ final class Model {
         Task {
             try? await Task.sleep(for: .seconds(2))
             let alive = refused.count + sent.filter(ProcessTable.isSame).count
-            if alive > 0 { notice = "\(alive) süreç kapatma isteğine rağmen hâlâ çalışıyor." }
+            if alive > 0 { notice = L("\(alive) süreç kapatma isteğine rağmen hâlâ çalışıyor.") }
             await refreshMemory()
         }
     }
@@ -231,7 +231,7 @@ final class Model {
     func closeHeadless() {
         guard let roots = headless?.headlessRoots else { return }
         let closed = roots.filter(ProcessTable.terminateHeadless).count
-        notice = "\(closed)/\(roots.count) gizli tarayıcıya kapatma isteği gönderildi."
+        notice = L("\(closed)/\(roots.count) gizli tarayıcıya kapatma isteği gönderildi.")
         Task { try? await Task.sleep(for: .seconds(2)); await refreshMemory() }
     }
 
@@ -250,9 +250,9 @@ final class Model {
 
 extension UInt64 {
     var size: String {
-        Int64(clamping: self).formatted(.byteCount(style: .file).locale(Locale(identifier: "tr_TR")))
+        Int64(clamping: self).formatted(.byteCount(style: .file).locale(appLocale))
     }
     var memorySize: String {
-        Int64(clamping: self).formatted(.byteCount(style: .memory).locale(Locale(identifier: "tr_TR")))
+        Int64(clamping: self).formatted(.byteCount(style: .memory).locale(appLocale))
     }
 }

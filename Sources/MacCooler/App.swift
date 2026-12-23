@@ -37,13 +37,13 @@ enum Section: String, CaseIterable, Identifiable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .overview: "Genel Bakış"
-        case .memory: "Bellek"
-        case .cleanup: "Temizlik"
-        case .map: "Disk Haritası"
-        case .system: "Sistem Alanı"
-        case .battery: "Pil"
-        case .automation: "Otomatik"
+        case .overview: L("Genel Bakış")
+        case .memory: L("Bellek")
+        case .cleanup: L("Temizlik")
+        case .map: L("Disk Haritası")
+        case .system: L("Sistem Alanı")
+        case .battery: L("Pil")
+        case .automation: L("Otomatik")
         }
     }
     var icon: String {
@@ -83,7 +83,7 @@ struct RootView: View {
         }
         .alert("Mac Cooler", isPresented: Binding(
             get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
-            Button("Tamam") {}
+            Button(L("Tamam")) {}
         } message: { Text(model.notice ?? "") }
     }
 }
@@ -94,21 +94,21 @@ struct MenuPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            row("Bellek", model.memory.used, model.memory.total, \.memorySize)
-            row("Disk", model.storage.capacity - min(model.storage.free, model.storage.capacity),
+            row(L("Bellek"), model.memory.used, model.memory.total, \.memorySize)
+            row(L("Disk"), model.storage.capacity - min(model.storage.free, model.storage.capacity),
                 model.storage.capacity, \.size)
-            LabeledContent("Swap", value: model.memory.swapUsed.memorySize).monospacedDigit()
+            LabeledContent(L("Swap"), value: model.memory.swapUsed.memorySize).monospacedDigit()
             if let battery = model.battery {
-                LabeledContent("Pil", value: "%\(battery.charge)").monospacedDigit()
+                LabeledContent(L("Pil"), value: percent(battery.charge)).monospacedDigit()
             }
             Divider()
             HStack {
-                Button("Mac Cooler'ı Aç") {
+                Button(L("Mac Cooler'ı Aç")) {
                     openWindow(id: "main")
                     NSApp.activate()
                 }
                 Spacer()
-                Button("Çık") { NSApp.terminate(nil) }
+                Button(L("Çık")) { NSApp.terminate(nil) }
             }
         }
         .padding(16)

@@ -85,35 +85,35 @@ public enum BatteryAdvisor {
     ) -> [Advice] {
         var result: [Advice] = []
         if health.isNormal == false || (health.maximumCapacity ?? 100) < 80 {
-            result.append(.init(level: .warning, title: "Pil servise ihtiyaç duyabilir",
-                text: "Kapasite ya da durum normalin altında. Apple yetkili servisinde kontrol ettir."))
+            result.append(.init(level: .warning, title: L("Pil servise ihtiyaç duyabilir"),
+                text: L("Kapasite ya da durum normalin altında. Apple yetkili servisinde kontrol ettir.")))
         } else if let capacity = health.maximumCapacity {
-            result.append(.init(level: .good, title: "Pil sağlığı normal",
-                text: "Yeni haline göre %\(capacity) kapasite tutuyor. %80'in altına inmeden değişim genelde gerekmez."))
+            result.append(.init(level: .good, title: L("Pil sağlığı normal"),
+                text: L("Yeni haline göre \(percent(capacity)) kapasite tutuyor. %80'in altına inmeden değişim genelde gerekmez.")))
         }
         if battery.cycles >= battery.designCycles {
-            result.append(.init(level: .warning, title: "Tasarım döngüsü doldu",
-                text: "\(battery.cycles) döngü tamamlandı. Pil çalışmaya devam eder ama süresi kısalır."))
+            result.append(.init(level: .warning, title: L("Tasarım döngüsü doldu"),
+                text: L("\(battery.cycles) döngü tamamlandı. Pil çalışmaya devam eder ama süresi kısalır.")))
         }
         if let temperature = battery.temperature, temperature >= 35 {
-            result.append(.init(level: .warning, title: "Pil sıcak",
-                text: "Sıcaklık pili en çok yıpratan etken. Mac'i sert ve serin bir yüzeye koy, ağır işleri azalt."))
+            result.append(.init(level: .warning, title: L("Pil sıcak"),
+                text: L("Sıcaklık pili en çok yıpratan etken. Mac'i sert ve serin bir yüzeye koy, ağır işleri azalt.")))
         }
         if battery.isPluggedIn, battery.charge >= 95 {
-            result.append(.init(level: .info, title: "Sürekli %100'de tutma",
-                text: "Mac hep prizdeyse Pil ayarlarından şarj sınırını %80'e çek ya da Optimize Edilmiş Pil Şarjı'nı aç."))
+            result.append(.init(level: .info, title: L("Sürekli %100'de tutma"),
+                text: L("Mac hep prizdeyse Pil ayarlarından şarj sınırını %80'e çek ya da Optimize Edilmiş Pil Şarjı'nı aç.")))
         }
         if !battery.isPluggedIn, battery.charge <= 20 {
-            result.append(.init(level: .info, title: "Şarja tak",
-                text: "Pili sık sık sıfıra kadar boşaltmak ömrünü kısaltır."))
+            result.append(.init(level: .info, title: L("Şarja tak"),
+                text: L("Pili sık sık sıfıra kadar boşaltmak ömrünü kısaltır.")))
         }
         if !battery.isPluggedIn, !lowPowerMode {
-            result.append(.init(level: .info, title: "Düşük Güç Modu kapalı",
-                text: "Pildeyken açmak süreyi uzatır. Ağır işlerde Mac biraz yavaşlar."))
+            result.append(.init(level: .info, title: L("Düşük Güç Modu kapalı"),
+                text: L("Pildeyken açmak süreyi uzatır. Ağır işlerde Mac biraz yavaşlar.")))
         }
         if memoryBottleneck {
-            result.append(.init(level: .info, title: "Bellek darboğazı pili de yoruyor",
-                text: "Veriyi sıkıştırmak ve SSD'ye taşımak ek enerji harcar. Kullanmadığın uygulamaları kapat."))
+            result.append(.init(level: .info, title: L("Bellek darboğazı pili de yoruyor"),
+                text: L("Veriyi sıkıştırmak ve SSD'ye taşımak ek enerji harcar. Kullanmadığın uygulamaları kapat.")))
         }
         return result
     }

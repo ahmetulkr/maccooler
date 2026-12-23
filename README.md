@@ -11,8 +11,8 @@ Mac'ini neyin yavaşlattığını ve diskini neyin doldurduğunu gösterir.<br>S
 **Türkçe** · [English](README.en.md)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png">
-  <img src="docs/overview-light.png" alt="Genel Bakış ekranı" width="820">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/tr/overview-dark.png">
+  <img src="docs/tr/overview-light.png" alt="Genel Bakış ekranı" width="820">
 </picture>
 
 </div>
@@ -24,8 +24,8 @@ Mac'ini neyin yavaşlattığını ve diskini neyin doldurduğunu gösterir.<br>S
 <td width="50%" valign="top">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/memory-dark.png">
-  <img src="docs/memory-light.png" alt="Bellek" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/tr/memory-dark.png">
+  <img src="docs/tr/memory-light.png" alt="Bellek" width="100%">
 </picture>
 
 **Bellek**<br>En çok bellek kullananları listeler. <code>node</code> gibi arka plan süreçlerinin komutunu ve klasörünü gösterir, istediğini kapatırsın.
@@ -34,8 +34,8 @@ Mac'ini neyin yavaşlattığını ve diskini neyin doldurduğunu gösterir.<br>S
 <td width="50%" valign="top">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/cleanup-dark.png">
-  <img src="docs/cleanup-light.png" alt="Temizlik" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/tr/cleanup-dark.png">
+  <img src="docs/tr/cleanup-light.png" alt="Temizlik" width="100%">
 </picture>
 
 **Temizlik**<br>Önbellek, eski günlük, derleme çıktısı ve eski araç sürümlerini bulur. Neyin gideceğini sen seçersin.
@@ -46,8 +46,8 @@ Mac'ini neyin yavaşlattığını ve diskini neyin doldurduğunu gösterir.<br>S
 <td width="50%" valign="top">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/map-dark.png">
-  <img src="docs/map-light.png" alt="Disk Haritası" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/tr/map-dark.png">
+  <img src="docs/tr/map-light.png" alt="Disk Haritası" width="100%">
 </picture>
 
 **Disk Haritası**<br>Klasörleri kapladıkları yere göre kutular halinde çizer. Yalnızca okur.
@@ -56,8 +56,8 @@ Mac'ini neyin yavaşlattığını ve diskini neyin doldurduğunu gösterir.<br>S
 <td width="50%" valign="top">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/system-dark.png">
-  <img src="docs/system-light.png" alt="Sistem Alanı" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/tr/system-dark.png">
+  <img src="docs/tr/system-light.png" alt="Sistem Alanı" width="100%">
 </picture>
 
 **Sistem Alanı**<br>Dolu alanın dökümünü çıkarır. Okuyamadığı kısmı gizlemez, ayrı satırda gösterir.
@@ -85,6 +85,12 @@ Oturum açılışında başlaması için uygulamayı `/Applications` klasörüne
 
 **Tam Disk Erişimi** isteğe bağlıdır. Verirsen Çöp Kutusu ve korumalı klasörler de ölçülebilir: Sistem Ayarları > Gizlilik ve Güvenlik > Tam Disk Erişimi. Uygulama ad hoc imzalı olduğu için yeniden derleyince izni tekrar vermen gerekebilir.
 
+## Diller
+
+Türkçe, İngilizce, Almanca, Fransızca ve İspanyolca. Uygulama macOS'in dilini izler. Yalnızca Mac Cooler'ın dilini değiştirmek için: Sistem Ayarları > Genel > Dil ve Bölge > Uygulamalar.
+
+Yeni dil eklemek için `Localization/en.lproj` klasörünü kopyala, değerleri çevir ve pull request aç. Düzeltmeler de makbule geçer.
+
 ## Güvenlik kuralları
 
 **Silme**
@@ -111,6 +117,7 @@ swift test                  # testler
 |---|---|
 | `Sources/MacCoolerCore` | Ölçüm, temizlik kuralları, süreçler |
 | `Sources/MacCooler` | SwiftUI arayüzü |
+| `Localization` | Çeviriler |
 | `Tests` | Çekirdek testleri |
 
 Hata bildirimi ve katkılar için [Issues](https://github.com/ahmetulkr/maccooler/issues) ve pull request açık. Silme kurallarını değiştiren katkılara test ekle.
