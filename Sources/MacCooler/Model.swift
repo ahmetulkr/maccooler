@@ -22,6 +22,7 @@ final class Model {
     var battery = BatteryReading.read()
     var batteryHealth: BatteryHealth?
     let pilot = AutoPilot()
+    let performance = PerformanceMonitor()
     /// Set only for README screenshots, so real readings never replace the made-up ones.
     @ObservationIgnored var isDemo = false
 

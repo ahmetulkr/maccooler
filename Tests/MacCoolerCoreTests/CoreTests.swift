@@ -377,3 +377,33 @@ private let idle = UsageIndex(names: [], paths: [])
         }
     }
 }
+
+@Test func loadAndRatesSurviveCounterResets() {
+    typealias Sampler = PerformanceSampler
+    #expect(Sampler.load(.init(busy: 10, idle: 10), .init(busy: 40, idle: 20)) == 0.75)
+    // The 32-bit counter wrapped around.
+    #expect(Sampler.load(.init(busy: .max, idle: 0), .init(busy: 4, idle: 5)) == 0.5)
+    #expect(Sampler.load(.init(busy: 1, idle: 1), .init(busy: 1, idle: 1)) == 0)
+    let old: [UInt64: Sampler.Transfer] = [1: .init(incoming: 100, outgoing: 50), 2: .init(incoming: 900, outgoing: 0)]
+    let new: [UInt64: Sampler.Transfer] = [
+        1: .init(incoming: 300, outgoing: 150), 2: .init(incoming: 5, outgoing: 0), 3: .init(incoming: 9_999, outgoing: 9_999)]
+    let rate = Sampler.rate(old, new, 2)
+    #expect(rate.incoming == 100 && rate.outgoing == 50)
+}
+
+@Test func onlyPlausibleProcessorSensorsCount() {
+    #expect(TemperatureSensors.hottest([-21.9, 0, 76.5, 72, 300]) == 76.5)
+    #expect(TemperatureSensors.hottest([-21.9]) == nil)
+    #expect(TemperatureSensors.isProcessor("PMU tdie1") && TemperatureSensors.isProcessor("pACC MTR Temp Sensor2"))
+    #expect(!TemperatureSensors.isProcessor("gas gauge battery") && !TemperatureSensors.isProcessor("NAND CH0 temp"))
+}
+
+@Test func liveSampleIsSane() async throws {
+    let sampler = PerformanceSampler()
+    #expect(await sampler.sample() == nil)
+    try await Task.sleep(for: .milliseconds(400))
+    let sample = try #require(await sampler.sample())
+    #expect(sample.cores.count == ProcessInfo.processInfo.processorCount)
+    #expect((0...1).contains(sample.cpu) && (0...1).contains(sample.gpu ?? 0))
+    #expect(sample.memoryUsed > 0 && sample.memoryUsed <= sample.memoryTotal)
+}

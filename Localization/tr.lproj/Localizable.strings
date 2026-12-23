@@ -21,7 +21,10 @@
 "%lld gündür yeniden başlatılmadı" = "%lld gündür yeniden başlatılmadı";
 "%lld klasör izin olmadığı için okunamadı, toplamlara dahil değil." = "%lld klasör izin olmadığı için okunamadı, toplamlara dahil değil.";
 "%lld klasör okunamadı. Çoğunu görmek için Mac Cooler'a Tam Disk Erişimi ver, uygulamayı kapatıp aç ve yeniden ölç." = "%lld klasör okunamadı. Çoğunu görmek için Mac Cooler'a Tam Disk Erişimi ver, uygulamayı kapatıp aç ve yeniden ölç.";
+"%lld performans, %lld verimlilik" = "%lld performans, %lld verimlilik";
 "%lld sa %lld dk" = "%lld sa %lld dk";
+"%lld sn" = "%lld sn";
+"%lld sn önce" = "%lld sn önce";
 "%lld süreç" = "%lld süreç";
 "%lld süreç kapatma isteğine rağmen hâlâ çalışıyor." = "%lld süreç kapatma isteğine rağmen hâlâ çalışıyor.";
 "%lld süreç, gizli" = "%lld süreç, gizli";
@@ -33,6 +36,7 @@
 ", yaklaşık %@ kaldı" = ", yaklaşık %@ kaldı";
 ".NET (kullanıcı)" = ".NET (kullanıcı)";
 ".NET (sistem)" = ".NET (sistem)";
+"/sn" = "/sn";
 "12 saatten uzun süredir penceresiz çalışanlar kapatılır. Uzun süren otomasyonların varsa kapalı tut." = "12 saatten uzun süredir penceresiz çalışanlar kapatılır. Uzun süren otomasyonların varsa kapalı tut.";
 "3 gündür değişmeyen geçici klasörler. İçinde saklamak istediğin çıktı olabilir." = "3 gündür değişmeyen geçici klasörler. İçinde saklamak istediğin çıktı olabilir.";
 "7 günden uzun süredir değişmeyen kayıtlar." = "7 günden uzun süredir değişmeyen kayıtlar.";
@@ -48,6 +52,7 @@
 "Ayrıntı için kutunun üstüne gel, içine girmek için tıkla. Kapalı klasörler en çok yer tutan türün rengindedir." = "Ayrıntı için kutunun üstüne gel, içine girmek için tıkla. Kapalı klasörler en çok yer tutan türün rengindedir.";
 "Ayrıntılar" = "Ayrıntılar";
 "Açık uygulamalar kendiliğinden kapatılmaz: kaydedilmemiş işin kaybolabilir. Derleme çıktıları ve Çöp Kutusu da otomatik temizliğe girmez." = "Açık uygulamalar kendiliğinden kapatılmaz: kaydedilmemiş işin kaybolabilir. Derleme çıktıları ve Çöp Kutusu da otomatik temizliğe girmez.";
+"Ağ" = "Ağ";
 "Bekleyen güncelleme burada durur" = "Bekleyen güncelleme burada durur";
 "Bellek" = "Bellek";
 "Bellek 5 dakika boyunca yetmezse ya da boş disk %10'un altına inerse bildirim gelir." = "Bellek 5 dakika boyunca yetmezse ya da boş disk %10'un altına inerse bildirim gelir.";
@@ -61,12 +66,14 @@
 "Belleği İncele" = "Belleği İncele";
 "Beni uyar" = "Beni uyar";
 "Bildirim izni yok. Sistem Ayarları > Bildirimler'den Mac Cooler'a izin ver." = "Bildirim izni yok. Sistem Ayarları > Bildirimler'den Mac Cooler'a izin ver.";
+"Biraz ısındı" = "Biraz ısındı";
 "Boyutunu görmek ve buradan boşaltmak için Mac Cooler'a Tam Disk Erişimi ver, sonra uygulamayı yeniden aç." = "Boyutunu görmek ve buradan boşaltmak için Mac Cooler'a Tam Disk Erişimi ver, sonra uygulamayı yeniden aç.";
 "Boş" = "Boş";
 "Boş alan %@. Swap ve güncellemeler için yer kalmıyor." = "Boş alan %@. Swap ve güncellemeler için yer kalmıyor.";
 "Boş alan: %@." = "Boş alan: %@.";
 "Boş disk alanı" = "Boş disk alanı";
 "Bu Mac'i şu anda neyin yavaşlattığı ve ne yapılabileceği." = "Bu Mac'i şu anda neyin yavaşlattığı ve ne yapılabileceği.";
+"Bu Mac'in sıcaklık sensörleri okunamadı." = "Bu Mac'in sıcaklık sensörleri okunamadı.";
 "Bu Mac'te pil bulunamadı" = "Bu Mac'te pil bulunamadı";
 "Bulgular" = "Bulgular";
 "Bunları kullanan bir otomasyon ya da yapay zekâ aracı çalışıyorsa işi yarıda kalır. Normal tarayıcı pencerelerin etkilenmez." = "Bunları kullanan bir otomasyon ya da yapay zekâ aracı çalışıyorsa işi yarıda kalır. Normal tarayıcı pencerelerin etkilenmez.";
@@ -105,6 +112,8 @@
 "Geçici dosyalar (/tmp)" = "Geçici dosyalar (/tmp)";
 "Girişte açılma ayarlanamadı: %@" = "Girişte açılma ayarlanamadı: %@";
 "Gizli tarayıcılar kapatılsın mı?" = "Gizli tarayıcılar kapatılsın mı?";
+"Grafik işlemci" = "Grafik işlemci";
+"Grafik işlemci kullanımı okunamadı." = "Grafik işlemci kullanımı okunamadı.";
 "Gözden geçir" = "Gözden geçir";
 "Güncellemeyi tamamla" = "Güncellemeyi tamamla";
 "Güvenle silinebilir" = "Güvenle silinebilir";
@@ -128,6 +137,7 @@
 "Kod ve kitaplık" = "Kod ve kitaplık";
 "Kullanmadığın eski sürümler kaldırılabilir." = "Kullanmadığın eski sürümler kaldırılabilir.";
 "Kullanmadığın uygulamaları kapat.%@" = "Kullanmadığın uygulamaları kapat.%@";
+"Kullanılan" = "Kullanılan";
 "Kullanılan swap" = "Kullanılan swap";
 "Kullanımda" = "Kullanımda";
 "Küçük dosyalar ve kalanlar" = "Küçük dosyalar ve kalanlar";
@@ -141,6 +151,7 @@
 "Mühürlü birim, küçültülemez" = "Mühürlü birim, küçültülemez";
 "Normal" = "Normal";
 "Normal kapatma isteği gönderilir. Kaydedilmemiş iş varsa uygulama sorar." = "Normal kapatma isteği gönderilir. Kaydedilmemiş iş varsa uygulama sorar.";
+"Okuma" = "Okuma";
 "Okunamayan ya da açıklanamayan" = "Okunamayan ya da açıklanamayan";
 "Ortak uygulama dosyaları (/Library)" = "Ortak uygulama dosyaları (/Library)";
 "Otomasyon araçlarının açtığı penceresiz tarayıcılar. Toplam %@. En eskisi: %@." = "Otomasyon araçlarının açtığı penceresiz tarayıcılar. Toplam %@. En eskisi: %@.";
@@ -150,6 +161,7 @@
 "Paket yöneticisi önbellekleri" = "Paket yöneticisi önbellekleri";
 "Paketler gerektiğinde yeniden indirilir." = "Paketler gerektiğinde yeniden indirilir.";
 "Pencere açılmaz, yalnızca menü çubuğunda durur." = "Pencere açılmaz, yalnızca menü çubuğunda durur.";
+"Performans" = "Performans";
 "Pil" = "Pil";
 "Pil Ayarlarını Aç" = "Pil Ayarlarını Aç";
 "Pil sağlığı" = "Pil sağlığı";
@@ -171,10 +183,12 @@
 "Sistem alanını küçült" = "Sistem alanını küçült";
 "Sistem verileri (/var)" = "Sistem verileri (/var)";
 "Sistemdeki .NET ile çift kurulum olabilir. dotnet --info hangisinin kullanıldığını gösterir." = "Sistemdeki .NET ile çift kurulum olabilir. dotnet --info hangisinin kullanıldığını gösterir.";
+"Son 60 saniye, saniyede bir güncellenir." = "Son 60 saniye, saniyede bir güncellenir.";
 "Swap" = "Swap";
 "Swap dosyaları (%@) sıfırlanır. Son başlatma: %lld gün önce." = "Swap dosyaları (%@) sıfırlanır. Son başlatma: %lld gün önce.";
 "Swap kullanımı düşük, bellek baskısı normal." = "Swap kullanımı düşük, bellek baskısı normal.";
 "Sürekli %100'de tutma" = "Sürekli %100'de tutma";
+"Sıcak, hız düşebilir" = "Sıcak, hız düşebilir";
 "Sıcaklık" = "Sıcaklık";
 "Sıcaklık pili en çok yıpratan etken. Mac'i sert ve serin bir yüzeye koy, ağır işleri azalt." = "Sıcaklık pili en çok yıpratan etken. Mac'i sert ve serin bir yüzeye koy, ağır işleri azalt.";
 "Sıklık" = "Sıklık";
@@ -208,6 +222,7 @@
 "Xcode, Devices and Simulators üzerinden kullanılmayanı sil." = "Xcode, Devices and Simulators üzerinden kullanılmayanı sil.";
 "Yalnızca \"Güvenle silinebilir\" grubu, kalıcı olarak silinir. Açık uygulamalar atlanır. İlk temizlik hemen yapılır." = "Yalnızca \"Güvenle silinebilir\" grubu, kalıcı olarak silinir. Açık uygulamalar atlanır. İlk temizlik hemen yapılır.";
 "Yapılanlar" = "Yapılanlar";
+"Yazma" = "Yazma";
 "Yazılım Güncelleme" = "Yazılım Güncelleme";
 "Yeni haline göre %@ kapasite tutuyor. %%80'in altına inmeden değişim genelde gerekmez." = "Yeni haline göre %@ kapasite tutuyor. %%80'in altına inmeden değişim genelde gerekmez.";
 "Yeni haline göre tuttuğu en yüksek kapasite" = "Yeni haline göre tuttuğu en yüksek kapasite";
@@ -219,6 +234,7 @@
 "Yer açmak için sıkıştırılan veri" = "Yer açmak için sıkıştırılan veri";
 "Yer kaplayan görüntü yok." = "Yer kaplayan görüntü yok.";
 "Yerel Time Machine anlık görüntüleri: %lld" = "Yerel Time Machine anlık görüntüleri: %lld";
+"Yükleme" = "Yükleme";
 "iOS simülatörleri" = "iOS simülatörleri";
 "iPhone/iPad yedekleri" = "iPhone/iPad yedekleri";
 "macOS belleği SSD'ye taşıyor. Çok bellek tutan uygulamaları kapatmak en etkili çözüm." = "macOS belleği SSD'ye taşıyor. Çok bellek tutan uygulamaları kapatmak en etkili çözüm.";
@@ -226,8 +242,13 @@
 "macOS onay istiyor: Sistem Ayarları > Genel > Açılış Öğeleri'nden Mac Cooler'a izin ver." = "macOS onay istiyor: Sistem Ayarları > Genel > Açılış Öğeleri'nden Mac Cooler'a izin ver.";
 "macOS yer gerektiğinde bunları kendisi siler." = "macOS yer gerektiğinde bunları kendisi siler.";
 "macOS çekirdeği, boşaltılamaz" = "macOS çekirdeği, boşaltılamaz";
+"macOS ısı durumu" = "macOS ısı durumu";
 "macOS'in bildirdiği dolu alan" = "macOS'in bildirdiği dolu alan";
 "macOS'un kapladığı yer ve onu küçültmenin güvenli yolları." = "macOS'un kapladığı yer ve onu küçültmenin güvenli yolları.";
+"Çekirdek" = "Çekirdek";
+"Çekirdekler" = "Çekirdekler";
+"Çip" = "Çip";
+"Çok sıcak, hız düşürülüyor" = "Çok sıcak, hız düşürülüyor";
 "Çöp Kutusu" = "Çöp Kutusu";
 "Çöp Kutusu okunamadı" = "Çöp Kutusu okunamadı";
 "Çık" = "Çık";
@@ -246,8 +267,12 @@
 "İncele" = "İncele";
 "İndirilen dosyalar sistem alanında bekliyor." = "İndirilen dosyalar sistem alanında bekliyor.";
 "İndirilenler" = "İndirilenler";
+"İndirme" = "İndirme";
 "İzin Ayarları" = "İzin Ayarları";
+"İşlemci" = "İşlemci";
+"İşlemcideki en sıcak sensör. Yoğun işte 90 °C üstü görülebilir; macOS gerekirse hızı kendisi düşürür." = "İşlemcideki en sıcak sensör. Yoğun işte 90 °C üstü görülebilir; macOS gerekirse hızı kendisi düşürür.";
 "Şarj" = "Şarj";
 "Şarj oluyor" = "Şarj oluyor";
 "Şarja tak" = "Şarja tak";
 "Şu anda kullanılıyor, atlandı" = "Şu anda kullanılıyor, atlandı";
+"şimdi" = "şimdi";

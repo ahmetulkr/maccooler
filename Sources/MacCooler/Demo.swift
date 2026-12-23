@@ -94,6 +94,26 @@ enum Demo {
         ], rest: 1.4)
         model.breakdown = StorageBreakdown(scan: DiskScan(root: root, unreadable: 0), used: 412 * gb)
 
+        model.performance.samples = (0...60).map { second in
+            let t = Double(second)
+            func wave(_ base: Double, _ size: Double, _ speed: Double) -> Double {
+                base + size * (sin(t * speed) * 0.6 + sin(t * speed * 2.7 + 1) * 0.4)
+            }
+            var sample = PerformanceSample()
+            sample.date = .now.addingTimeInterval(t - 60)
+            sample.cores = (0..<8).map { min(1, max(0.02, wave($0 < 4 ? 0.55 : 0.32, 0.3, 0.17 + Double($0) * 0.05))) }
+            sample.cpu = sample.cores.reduce(0, +) / 8
+            sample.gpu = max(0, wave(0.3, 0.2, 0.21))
+            sample.memoryUsed = memory.used + UInt64(max(0, wave(200, 180, 0.08))) * mb
+            sample.memoryTotal = memory.total
+            sample.temperature = wave(68, 9, 0.09)
+            sample.diskRead = max(0, wave(42e6, 40e6, 0.4))
+            sample.diskWrite = max(0, wave(18e6, 17e6, 0.31))
+            sample.networkIn = max(0, wave(6e6, 5e6, 0.35))
+            sample.networkOut = max(0, wave(1.2e6, 1e6, 0.5))
+            return sample
+        }
+
         var battery = BatteryReading()
         battery.charge = 76
         battery.cycles = 214

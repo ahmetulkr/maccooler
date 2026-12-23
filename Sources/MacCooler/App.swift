@@ -33,11 +33,12 @@ struct MacCoolerApp: App {
 }
 
 enum Section: String, CaseIterable, Identifiable {
-    case overview, memory, cleanup, map, system, battery, automation
+    case overview, performance, memory, cleanup, map, system, battery, automation
     var id: Self { self }
     var title: String {
         switch self {
         case .overview: L("Genel Bakış")
+        case .performance: L("Performans")
         case .memory: L("Bellek")
         case .cleanup: L("Temizlik")
         case .map: L("Disk Haritası")
@@ -49,6 +50,7 @@ enum Section: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .overview: "gauge.with.dots.needle.50percent"
+        case .performance: "waveform.path.ecg"
         case .memory: "memorychip"
         case .cleanup: "sparkles"
         case .map: "square.grid.3x3.square"
@@ -73,6 +75,7 @@ struct RootView: View {
         } detail: {
             switch section {
             case .overview: OverviewPage(section: $section)
+            case .performance: PerformancePage()
             case .memory: MemoryPage()
             case .cleanup: CleanupPage()
             case .map: MapPage()

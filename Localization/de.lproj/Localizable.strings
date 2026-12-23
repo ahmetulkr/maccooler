@@ -21,7 +21,10 @@
 "%lld gündür yeniden başlatılmadı" = "Tage seit dem letzten Neustart: %lld";
 "%lld klasör izin olmadığı için okunamadı, toplamlara dahil değil." = "Ohne Berechtigung nicht lesbare Ordner: %lld. Sie fehlen in den Summen.";
 "%lld klasör okunamadı. Çoğunu görmek için Mac Cooler'a Tam Disk Erişimi ver, uygulamayı kapatıp aç ve yeniden ölç." = "Nicht lesbare Ordner: %lld. Um die meisten zu sehen, gib Mac Cooler Festplattenvollzugriff, öffne die App neu und miss erneut.";
+"%lld performans, %lld verimlilik" = "%lld Leistung, %lld Effizienz";
 "%lld sa %lld dk" = "%lld Std. %lld Min.";
+"%lld sn" = "%lld s";
+"%lld sn önce" = "vor %lld s";
 "%lld süreç" = "%lld Prozesse";
 "%lld süreç kapatma isteğine rağmen hâlâ çalışıyor." = "Prozesse, die trotz Aufforderung noch laufen: %lld.";
 "%lld süreç, gizli" = "%lld Prozesse, ausgeblendet";
@@ -33,6 +36,7 @@
 ", yaklaşık %@ kaldı" = ", noch etwa %@";
 ".NET (kullanıcı)" = ".NET (Benutzer)";
 ".NET (sistem)" = ".NET (System)";
+"/sn" = "/s";
 "12 saatten uzun süredir penceresiz çalışanlar kapatılır. Uzun süren otomasyonların varsa kapalı tut." = "Schließt Browser, die seit über 12 Stunden ohne Fenster laufen. Lass dies aus, wenn du lang laufende Automatisierungen hast.";
 "3 gündür değişmeyen geçici klasörler. İçinde saklamak istediğin çıktı olabilir." = "Seit 3 Tagen unveränderte temporäre Ordner. Sie können Ergebnisse enthalten, die du behalten willst.";
 "7 günden uzun süredir değişmeyen kayıtlar." = "Seit über 7 Tagen unveränderte Protokolle.";
@@ -48,6 +52,7 @@
 "Ayrıntı için kutunun üstüne gel, içine girmek için tıkla. Kapalı klasörler en çok yer tutan türün rengindedir." = "Für Details auf ein Feld zeigen, zum Öffnen klicken. Geschlossene Ordner haben die Farbe ihres größten Typs.";
 "Ayrıntılar" = "Details";
 "Açık uygulamalar kendiliğinden kapatılmaz: kaydedilmemiş işin kaybolabilir. Derleme çıktıları ve Çöp Kutusu da otomatik temizliğe girmez." = "Geöffnete Apps werden nie automatisch geschlossen, damit keine Arbeit verloren geht. Auch Build-Ausgaben und der Papierkorb sind ausgenommen.";
+"Ağ" = "Netzwerk";
 "Bekleyen güncelleme burada durur" = "Ausstehende Updates liegen hier";
 "Bellek" = "Speicher";
 "Bellek 5 dakika boyunca yetmezse ya da boş disk %10'un altına inerse bildirim gelir." = "Du erhältst eine Mitteilung, wenn der Arbeitsspeicher 5 Minuten lang nicht reicht oder weniger als 10 % der Festplatte frei sind.";
@@ -61,12 +66,14 @@
 "Belleği İncele" = "Speicher ansehen";
 "Beni uyar" = "Benachrichtigen";
 "Bildirim izni yok. Sistem Ayarları > Bildirimler'den Mac Cooler'a izin ver." = "Mitteilungen sind nicht erlaubt. Erlaube Mac Cooler in Systemeinstellungen > Mitteilungen.";
+"Biraz ısındı" = "Leicht erwärmt";
 "Boyutunu görmek ve buradan boşaltmak için Mac Cooler'a Tam Disk Erişimi ver, sonra uygulamayı yeniden aç." = "Um die Größe zu sehen und ihn hier zu leeren, gib Mac Cooler Festplattenvollzugriff und öffne die App neu.";
 "Boş" = "Frei";
 "Boş alan %@. Swap ve güncellemeler için yer kalmıyor." = "Nur %@ frei. Der Platz für Swap und Updates wird knapp.";
 "Boş alan: %@." = "Frei: %@.";
 "Boş disk alanı" = "Freier Speicherplatz";
 "Bu Mac'i şu anda neyin yavaşlattığı ve ne yapılabileceği." = "Was diesen Mac gerade bremst und was du dagegen tun kannst.";
+"Bu Mac'in sıcaklık sensörleri okunamadı." = "Die Temperatursensoren dieses Mac sind nicht lesbar.";
 "Bu Mac'te pil bulunamadı" = "Keine Batterie in diesem Mac gefunden";
 "Bulgular" = "Ergebnisse";
 "Bunları kullanan bir otomasyon ya da yapay zekâ aracı çalışıyorsa işi yarıda kalır. Normal tarayıcı pencerelerin etkilenmez." = "Automatisierungen oder KI-Tools, die sie nutzen, werden unterbrochen. Deine normalen Browserfenster sind nicht betroffen.";
@@ -105,6 +112,8 @@
 "Geçici dosyalar (/tmp)" = "Temporäre Dateien (/tmp)";
 "Girişte açılma ayarlanamadı: %@" = "Öffnen bei der Anmeldung konnte nicht eingestellt werden: %@";
 "Gizli tarayıcılar kapatılsın mı?" = "Versteckte Browser schließen?";
+"Grafik işlemci" = "GPU";
+"Grafik işlemci kullanımı okunamadı." = "Die GPU-Auslastung ist nicht lesbar.";
 "Gözden geçir" = "Erst prüfen";
 "Güncellemeyi tamamla" = "Update abschließen";
 "Güvenle silinebilir" = "Sicher löschbar";
@@ -128,6 +137,7 @@
 "Kod ve kitaplık" = "Code und Bibliotheken";
 "Kullanmadığın eski sürümler kaldırılabilir." = "Nicht benutzte alte Versionen können entfernt werden.";
 "Kullanmadığın uygulamaları kapat.%@" = "Schließe Apps, die du nicht brauchst.%@";
+"Kullanılan" = "Belegt";
 "Kullanılan swap" = "Belegter Swap";
 "Kullanımda" = "In Benutzung";
 "Küçük dosyalar ve kalanlar" = "Kleine Dateien und Rest";
@@ -141,6 +151,7 @@
 "Mühürlü birim, küçültülemez" = "Versiegeltes Volume, nicht verkleinerbar";
 "Normal" = "Normal";
 "Normal kapatma isteği gönderilir. Kaydedilmemiş iş varsa uygulama sorar." = "Die App wird normal beendet und fragt bei ungesicherter Arbeit nach.";
+"Okuma" = "Lesen";
 "Okunamayan ya da açıklanamayan" = "Nicht lesbar oder ungeklärt";
 "Ortak uygulama dosyaları (/Library)" = "Gemeinsame App-Dateien (/Library)";
 "Otomasyon araçlarının açtığı penceresiz tarayıcılar. Toplam %@. En eskisi: %@." = "Fensterlose Browser, geöffnet von Automatisierungstools. Gesamt: %@. Ältester: %@.";
@@ -150,6 +161,7 @@
 "Paket yöneticisi önbellekleri" = "Caches der Paketmanager";
 "Paketler gerektiğinde yeniden indirilir." = "Pakete werden bei Bedarf neu geladen.";
 "Pencere açılmaz, yalnızca menü çubuğunda durur." = "Es öffnet sich kein Fenster, die App bleibt in der Menüleiste.";
+"Performans" = "Leistung";
 "Pil" = "Batterie";
 "Pil Ayarlarını Aç" = "Batterieeinstellungen öffnen";
 "Pil sağlığı" = "Batteriezustand";
@@ -171,10 +183,12 @@
 "Sistem alanını küçült" = "Systemspeicher verkleinern";
 "Sistem verileri (/var)" = "Systemdaten (/var)";
 "Sistemdeki .NET ile çift kurulum olabilir. dotnet --info hangisinin kullanıldığını gösterir." = "Eventuell doppelt zum systemweiten .NET. dotnet --info zeigt, welches benutzt wird.";
+"Son 60 saniye, saniyede bir güncellenir." = "Die letzten 60 Sekunden, jede Sekunde aktualisiert.";
 "Swap" = "Swap";
 "Swap dosyaları (%@) sıfırlanır. Son başlatma: %lld gün önce." = "Leert die Swap-Dateien (%@). Tage seit dem letzten Neustart: %lld.";
 "Swap kullanımı düşük, bellek baskısı normal." = "Wenig Swap, normaler Speicherdruck.";
 "Sürekli %100'de tutma" = "Nicht ständig bei 100 % halten";
+"Sıcak, hız düşebilir" = "Heiß, eventuell gedrosselt";
 "Sıcaklık" = "Temperatur";
 "Sıcaklık pili en çok yıpratan etken. Mac'i sert ve serin bir yüzeye koy, ağır işleri azalt." = "Wärme schadet der Batterie am meisten. Stell den Mac auf eine harte, kühle Fläche und reduziere schwere Aufgaben.";
 "Sıklık" = "Häufigkeit";
@@ -208,6 +222,7 @@
 "Xcode, Devices and Simulators üzerinden kullanılmayanı sil." = "Nicht benutzte in Xcode unter Devices and Simulators löschen.";
 "Yalnızca \"Güvenle silinebilir\" grubu, kalıcı olarak silinir. Açık uygulamalar atlanır. İlk temizlik hemen yapılır." = "Nur die Gruppe „Sicher löschbar“, sie wird endgültig gelöscht. Geöffnete Apps werden übersprungen. Das erste Aufräumen startet sofort.";
 "Yapılanlar" = "Verlauf";
+"Yazma" = "Schreiben";
 "Yazılım Güncelleme" = "Softwareupdate";
 "Yeni haline göre %@ kapasite tutuyor. %%80'in altına inmeden değişim genelde gerekmez." = "Hält %@ der ursprünglichen Kapazität. Ein Austausch ist meist erst unter 80 %% nötig.";
 "Yeni haline göre tuttuğu en yüksek kapasite" = "Maximale Kapazität im Vergleich zum Neuzustand";
@@ -219,6 +234,7 @@
 "Yer açmak için sıkıştırılan veri" = "Komprimiert, um Platz zu schaffen";
 "Yer kaplayan görüntü yok." = "Keine Schnappschüsse belegen Platz.";
 "Yerel Time Machine anlık görüntüleri: %lld" = "Lokale Time Machine-Schnappschüsse: %lld";
+"Yükleme" = "Upload";
 "iOS simülatörleri" = "iOS-Simulatoren";
 "iPhone/iPad yedekleri" = "iPhone-/iPad-Backups";
 "macOS belleği SSD'ye taşıyor. Çok bellek tutan uygulamaları kapatmak en etkili çözüm." = "macOS lagert Speicher auf die SSD aus. Am meisten hilft es, speicherhungrige Apps zu schließen.";
@@ -226,8 +242,13 @@
 "macOS onay istiyor: Sistem Ayarları > Genel > Açılış Öğeleri'nden Mac Cooler'a izin ver." = "macOS benötigt deine Zustimmung: Erlaube Mac Cooler in Systemeinstellungen > Allgemein > Anmeldeobjekte.";
 "macOS yer gerektiğinde bunları kendisi siler." = "macOS löscht sie selbst, wenn Platz gebraucht wird.";
 "macOS çekirdeği, boşaltılamaz" = "macOS-Kern, nicht freizugeben";
+"macOS ısı durumu" = "Thermischer Zustand laut macOS";
 "macOS'in bildirdiği dolu alan" = "Von macOS gemeldete Belegung";
 "macOS'un kapladığı yer ve onu küçültmenin güvenli yolları." = "Wie viel Platz macOS belegt und wie du ihn sicher verringerst.";
+"Çekirdek" = "Kerne";
+"Çekirdekler" = "Kerne";
+"Çip" = "Chip";
+"Çok sıcak, hız düşürülüyor" = "Sehr heiß, wird gedrosselt";
 "Çöp Kutusu" = "Papierkorb";
 "Çöp Kutusu okunamadı" = "Papierkorb nicht lesbar";
 "Çık" = "Beenden";
@@ -246,8 +267,12 @@
 "İncele" = "Ansehen";
 "İndirilen dosyalar sistem alanında bekliyor." = "Die geladenen Dateien liegen im Systemspeicher.";
 "İndirilenler" = "Downloads";
+"İndirme" = "Download";
 "İzin Ayarları" = "Berechtigungen";
+"İşlemci" = "CPU";
+"İşlemcideki en sıcak sensör. Yoğun işte 90 °C üstü görülebilir; macOS gerekirse hızı kendisi düşürür." = "Der heißeste Sensor im Prozessor. Unter Last sind über 90 °C möglich; macOS drosselt bei Bedarf selbst.";
 "Şarj" = "Ladestand";
 "Şarj oluyor" = "Wird geladen";
 "Şarja tak" = "Ans Netz anschließen";
 "Şu anda kullanılıyor, atlandı" = "Wird gerade benutzt, übersprungen";
+"şimdi" = "jetzt";

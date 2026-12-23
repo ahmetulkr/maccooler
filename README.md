@@ -17,6 +17,13 @@ Shows what is slowing your Mac down and what is filling its disk.<br>Written in 
 
 ## What it does
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/performance-dark.png">
+  <img src="docs/en/performance-light.png" alt="Performance" width="100%">
+</picture>
+
+**Performance**<br>Live 60-second graphs of CPU, temperature, memory, GPU, disk and network, plus every core. No admin password needed. Samples only while the page is on screen.
+
 <table>
 <tr>
 <td width="50%" valign="top">
@@ -103,6 +110,8 @@ To add a language, copy `Localization/en.lproj`, translate the values and open a
 - Before closing, the app checks that the PID still belongs to the same process.
 
 **Why is there no "free up RAM" button?** `purge` only drops the disk cache. It does not return memory held by apps.
+
+**Where does the temperature come from?** macOS has no public API for it, so the app reads Apple Silicon's own sensors through undocumented IOKit functions and shows the hottest processor sensor. A future macOS version could break this; the rest of the app would keep working.
 
 ## Development
 
