@@ -33,7 +33,7 @@ struct MacCoolerApp: App {
 }
 
 enum Section: String, CaseIterable, Identifiable {
-    case overview, performance, memory, cleanup, map, system, battery, automation
+    case overview, performance, memory, cleanup, apps, files, map, system, battery, automation
     var id: Self { self }
     var title: String {
         switch self {
@@ -41,6 +41,8 @@ enum Section: String, CaseIterable, Identifiable {
         case .performance: L("Performans")
         case .memory: L("Bellek")
         case .cleanup: L("Temizlik")
+        case .apps: L("Uygulamalar")
+        case .files: L("Büyük Dosyalar")
         case .map: L("Disk Haritası")
         case .system: L("Sistem Alanı")
         case .battery: L("Pil")
@@ -53,6 +55,8 @@ enum Section: String, CaseIterable, Identifiable {
         case .performance: "waveform.path.ecg"
         case .memory: "memorychip"
         case .cleanup: "sparkles"
+        case .apps: "square.stack.3d.up"
+        case .files: "doc.text.magnifyingglass"
         case .map: "square.grid.3x3.square"
         case .system: "internaldrive"
         case .battery: "battery.75percent"
@@ -78,6 +82,8 @@ struct RootView: View {
             case .performance: PerformancePage()
             case .memory: MemoryPage()
             case .cleanup: CleanupPage()
+            case .apps: AppsPage()
+            case .files: FilesPage()
             case .map: MapPage()
             case .system: SystemPage()
             case .battery: BatteryPage()

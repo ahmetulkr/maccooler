@@ -43,7 +43,29 @@ Shows what is slowing your Mac down and what is filling its disk.<br>Written in 
   <img src="docs/en/cleanup-light.png" alt="Cleanup" width="100%">
 </picture>
 
-**Cleanup**<br>Finds caches, old logs, build output and old tool versions. You choose what goes.
+**Cleanup**<br>Finds caches, old logs, developer tool files, build output and old installers. Each item says what deleting it costs, and only what apps rebuild on their own is preselected.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/apps-dark.png">
+  <img src="docs/en/apps-light.png" alt="Apps" width="100%">
+</picture>
+
+**Apps**<br>Uninstalls an app together with the files it leaves behind, and finds files left by apps you already removed.
+
+</td>
+<td width="50%" valign="top">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/files-dark.png">
+  <img src="docs/en/files-light.png" alt="Large Files" width="100%">
+</picture>
+
+**Large Files**<br>Files over 100 MB, exact duplicates, and models from Ollama, LM Studio and Hugging Face. One copy of a duplicate always stays.
 
 </td>
 </tr>
@@ -88,7 +110,7 @@ open "dist/Mac Cooler.app"
 
 Move the app to `/Applications` if you want it to open at login.
 
-**Full Disk Access** is optional. It lets the app measure the Trash and protected folders: System Settings > Privacy & Security > Full Disk Access. The app is signed ad hoc, so you may need to grant it again after rebuilding.
+**Full Disk Access** is optional. It lets the app measure the Trash, protected folders and other apps' containers: System Settings > Privacy & Security > Full Disk Access. The app is signed ad hoc, so you may need to grant it again after rebuilding.
 
 ## Languages
 
@@ -99,10 +121,13 @@ To add a language, copy `Localization/en.lproj`, translate the values and open a
 ## Safety rules
 
 **Deleting**
-- Only paths matching the allowlist in `CleanupPolicy` are removed. The rule is applied during the scan and again right before deletion.
+- Cleanup only removes paths matching the allowlist in `CleanupPolicy` and `Catalog`. The rule is applied during the scan and again right before deletion.
+- Everything goes to the **Trash**, so you can put it back. Two exceptions are permanent: emptying the Trash, and caches if you turn on "Delete caches without using the Trash".
+- Accounts, passwords, iCloud state and company security agents are never offered.
+- Uninstalling matches files by bundle ID. Files that only share the app's name are listed but not selected. Apple's apps cannot be removed.
+- Duplicates are compared byte for byte (SHA-256), and a file that changed since the scan is skipped.
 - Symlinks, other users' files, `com.apple.*` caches and system volumes are out of scope.
 - Items used by a running process are skipped.
-- Caches, old logs and the Trash's contents are **deleted permanently**. Everything else is moved to the Trash.
 
 **Closing processes**
 - macOS's own background processes are grouped under one row and cannot be closed.

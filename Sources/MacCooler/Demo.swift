@@ -58,8 +58,49 @@ enum Demo {
             item(.buildOutput, "web/node_modules", 1_730), item(.buildOutput, "api/target", 5_900),
             item(.tempSession, "Oturum 1", 1_400), item(.oldVersion, "Claude Code", 620),
         ]
-        model.selected = Set(model.items.filter(\.kind.isSafe).map(\.id))
+        model.items += [
+            CleanupItem(Catalog.byPath["Library/Developer/Xcode/DerivedData"]!, home: "/demo"),
+            CleanupItem(Catalog.byPath["go/pkg/mod"]!, home: "/demo"),
+        ].map { var item = $0; item.bytes = item.isSafe ? 7_300_000_000 : 2_150_000_000; return item }
+        model.items += [item(.appInternal, "Chat / Code Cache", 640), item(.installer, "Installer.dmg", 1_260)]
+        model.selected = Set(model.items.filter(\.isSafe).map(\.id))
         model.hasScanned = true
+
+        func app(_ name: String, _ icon: String, _ megabytes: UInt64, _ days: Double) -> InstalledApp {
+            var app = InstalledApp(path: "/System/Applications/\(icon).app", name: name, bundleID: "demo." + name, version: "2.1")
+            app.bytes = megabytes * 1_000_000
+            app.lastUsed = .now.addingTimeInterval(-days * 86_400)
+            return app
+        }
+        // Made-up names with icons every Mac has.
+        model.appsStore.apps = [
+            app("Board Games", "Chess", 940, 212), app("Route Planner", "Maps", 2_310, 9),
+            app("Song Studio", "Music", 1_120, 1), app("Radio Box", "Podcasts", 760, 64),
+            app("Chart Desk", "Stocks", 410, 131), app("Page Reader", "Books", 580, 38),
+        ]
+        let left: [(String, UInt64)] = [("Containers/com.example.editor", 1_480), ("Caches/com.example.player", 320),
+                                   ("HTTPStorages/com.example.player", 12)]
+        model.appsStore.orphans = left.map {
+            var item = Leftover(path: "/demo/Library/" + $0.0, owner: "", isExact: true)
+            item.bytes = $0.1 * 1_000_000
+            return item
+        }
+        model.appsStore.hasLoaded = true
+
+        func large(_ path: String, _ gigabytes: Double, _ days: Double) -> LargeFile {
+            LargeFile(path: NSHomeDirectory() + "/" + path, bytes: UInt64(gigabytes * 1e9),
+                      modified: .now.addingTimeInterval(-days * 86_400), length: 0, inode: 0)
+        }
+        let copies = [large("Movies/holiday.mp4", 3.8, 400), large("Downloads/holiday copy.mp4", 3.8, 90)]
+        model.filesStore.scan.files = [
+            large("Movies/concert.mov", 24, 510), large("Downloads/backup.tar", 14.2, 320),
+            large("Documents/project-export.zip", 6.1, 140), copies[0], copies[1],
+            large("Downloads/ubuntu.iso", 3.1, 260), large("Desktop/recording.mov", 1.4, 75),
+        ]
+        model.filesStore.scan.duplicates = [DuplicateGroup(files: copies)]
+        model.filesStore.models = [LocalModel(name: "llama:8b", source: "Ollama", paths: ["/demo"], bytes: 4_900_000_000)]
+        model.filesStore.selected = [copies[1].path]
+        model.filesStore.hasScanned = true
 
         func file(_ path: String, _ gigabytes: Double) -> DiskNode {
             DiskNode(path: path, bytes: UInt64(gigabytes * 1e9), isDirectory: false, category: .of(path))

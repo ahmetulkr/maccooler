@@ -6,7 +6,7 @@ import UserNotifications
 
 enum AutoKey {
     static let clean = "autoClean", days = "autoCleanDays", lastClean = "autoCleanLast"
-    static let headless = "autoCloseHeadless", alerts = "autoAlerts", log = "autoLog"
+    static let headless = "autoCloseHeadless", alerts = "autoAlerts", skipTrash = "skipTrash", log = "autoLog"
 }
 
 /// Everything the app does without being asked. Each part is off until the user turns it on.
@@ -41,7 +41,7 @@ final class AutoPilot: NSObject, UNUserNotificationCenterDelegate {
                let report = await model.cleanSafeItems() {
                 settings.set(Date.now, forKey: AutoKey.lastClean)
                 let skipped = report.failures.isEmpty ? "" : L(", \(report.failures.count) öğe atlandı")
-                record(L("\(report.deleted.size) önbellek temizlendi\(skipped)"))
+                record(L("\((report.deleted + report.trashed).size) önbellek temizlendi\(skipped)"))
             }
         }
     }

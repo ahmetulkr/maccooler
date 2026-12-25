@@ -87,6 +87,7 @@ struct BatteryPage: View {
 struct AutomationPage: View {
     @Environment(Model.self) private var model
     @AppStorage(AutoKey.clean) private var clean = false
+    @AppStorage(AutoKey.skipTrash) private var skipTrash = false
     @AppStorage(AutoKey.days) private var days = 7
     @AppStorage(AutoKey.headless) private var headless = false
     @AppStorage(AutoKey.alerts) private var alerts = false
@@ -102,7 +103,7 @@ struct AutomationPage: View {
                     .disabled(!pilot.isInstalled && !pilot.opensAtLogin)
                 Divider()
                 setting(L("Önbellekleri düzenli temizle"),
-                        L("Yalnızca \"Güvenle silinebilir\" grubu, kalıcı olarak silinir. Açık uygulamalar atlanır. İlk temizlik hemen yapılır."),
+                        L("Yalnızca \"Güvenle silinebilir\" grubu Çöp Kutusu'na taşınır. Açık uygulamalar atlanır. İlk temizlik hemen yapılır."),
                         $clean)
                 if clean {
                     Picker(L("Sıklık"), selection: $days) {
@@ -112,6 +113,10 @@ struct AutomationPage: View {
                     }
                     .pickerStyle(.segmented).frame(maxWidth: 360)
                 }
+                Divider()
+                setting(L("Önbellekleri Çöp Kutusu'na atmadan sil"),
+                        L("Yer hemen açılır ama geri alınamaz. Elle ve düzenli temizlikte yalnızca \"Güvenle silinebilir\" grubu için geçerlidir."),
+                        $skipTrash)
                 Divider()
                 setting(L("Unutulmuş gizli tarayıcıları kapat"),
                         L("12 saatten uzun süredir penceresiz çalışanlar kapatılır. Uzun süren otomasyonların varsa kapalı tut."),

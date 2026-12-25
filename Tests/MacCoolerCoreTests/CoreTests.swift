@@ -6,12 +6,18 @@ import Testing
 private final class Sandbox {
     let home: String
     let policy: CleanupPolicy
+    /// Stands in for the real Trash, so tests never put anything there.
+    let remover: Remover
+    var cleaner: Cleaner { Cleaner(policy: policy, remover: remover) }
     init() throws {
         let raw = NSTemporaryDirectory() + "maccooler-" + UUID().uuidString
         try FileManager.default.createDirectory(atPath: raw + "/home", withIntermediateDirectories: true)
         let root = CleanupPolicy.canonical(raw)!
         home = root + "/home"
         policy = CleanupPolicy(home: home, tempSessions: root + "/sessions")
+        let bin = root + "/trashed"
+        try FileManager.default.createDirectory(atPath: bin, withIntermediateDirectories: true)
+        remover = Remover { try FileManager.default.moveItem(atPath: $0, toPath: bin + "/" + UUID().uuidString) }
     }
     deinit { try? FileManager.default.removeItem(atPath: (home as NSString).deletingLastPathComponent) }
 
@@ -26,6 +32,21 @@ private final class Sandbox {
             try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: item)
         }
         return full
+    }
+    var trashedCount: Int {
+        let bin = (home as NSString).deletingLastPathComponent + "/trashed"
+        return (try? FileManager.default.contentsOfDirectory(atPath: bin).count) ?? -1
+    }
+    @discardableResult
+    func app(_ name: String, _ id: String) throws -> String {
+        let path = home + "/Applications/\(name).app"
+        try file(path + "/Contents/data")
+        let info = try PropertyListSerialization.data(fromPropertyList: ["CFBundleIdentifier": id], format: .xml, options: 0)
+        try info.write(to: URL(fileURLWithPath: path + "/Contents/Info.plist"))
+        return path
+    }
+    func uninstaller(known: Set<String> = []) -> Uninstaller {
+        Uninstaller(home: home, appFolders: [home + "/Applications"], remover: remover) { known.contains($0) }
     }
     func exists(_ path: String) -> Bool { FileManager.default.fileExists(atPath: home + "/" + path) }
     func item(_ kind: CleanupKind, _ path: String) -> CleanupItem {
@@ -63,7 +84,7 @@ private let idle = UsageIndex(names: [], paths: [])
         atPath: box.home + "/Library/Logs", withDestinationPath: box.home + "/Documents")
     #expect(!box.policy.allows(box.item(.appCache, "Library/Caches/link")))
     #expect(!box.policy.allows(box.item(.log, "Library/Logs/keep.txt")))
-    let report = Cleaner(policy: box.policy).clean([box.item(.appCache, "Library/Caches/link")], usage: idle)
+    let report = box.cleaner.clean([box.item(.appCache, "Library/Caches/link")], usage: idle)
     #expect(report.removed.isEmpty && report.failures.count == 1)
     #expect(box.exists("Documents/keep.txt"))
 }
@@ -87,7 +108,7 @@ private let idle = UsageIndex(names: [], paths: [])
     try box.file("Library/Logs/old/a.log", age: 30)
     try box.file("Library/Logs/new/a.log")
     let usage = UsageIndex(names: ["busy.app"], paths: [])
-    let cleaner = Cleaner(policy: box.policy)
+    let cleaner = box.cleaner
     let items = await cleaner.scan(usage: usage) { _ in }
     #expect(Set(items.map(\.title)) == ["old.app", "busy.app", "old"])
     #expect(items.first { $0.title == "busy.app" }?.inUse == true)
@@ -105,12 +126,12 @@ private let idle = UsageIndex(names: [], paths: [])
     try box.file(sessions + "/2/x", age: 10)
     try box.file(sessions + "/3/x")
     let usage = UsageIndex(names: [], paths: ["--user-data-dir=\(sessions)/2/profile"])
-    let items = await Cleaner(policy: box.policy).scan(usage: usage) { _ in }
+    let items = await box.cleaner.scan(usage: usage) { _ in }
     #expect(Set(items.map(\.title)) == ["1", "2"])
     #expect(items.first { $0.title == "2" }?.inUse == true)
 
     try box.file(sessions + "/1/y")
-    let report = Cleaner(policy: box.policy).clean(items, usage: usage)
+    let report = box.cleaner.clean(items, usage: usage)
     #expect(report.removed.isEmpty && report.failures.count == 2)
 }
 
@@ -119,7 +140,7 @@ private let idle = UsageIndex(names: [], paths: [])
     try box.file(".Trash/old.zip")
     let trash = try #require(box.policy.candidates().first { $0.kind == .trash })
     try box.file(".Trash/later.zip")
-    _ = Cleaner(policy: box.policy).clean([trash], usage: idle)
+    _ = box.cleaner.clean([trash], usage: idle)
     #expect(!box.exists(".Trash/old.zip"))
     #expect(box.exists(".Trash/later.zip"))
 }
@@ -296,7 +317,7 @@ private let idle = UsageIndex(names: [], paths: [])
     try box.file("Developer/web/package.json", size: 10)
     try box.file("Developer/web/node_modules/a.js")
     try box.file(box.policy.tempSessions + "/1/x", age: 10)
-    let items = await Cleaner(policy: box.policy).scan(usage: idle, safeOnly: true)
+    let items = await box.cleaner.scan(usage: idle, safeOnly: true)
     #expect(items.map(\.kind) == [.appCache])
 }
 
@@ -406,4 +427,218 @@ private let idle = UsageIndex(names: [], paths: [])
     #expect(sample.cores.count == ProcessInfo.processInfo.processorCount)
     #expect((0...1).contains(sample.cpu) && (0...1).contains(sample.gpu ?? 0))
     #expect(sample.memoryUsed > 0 && sample.memoryUsed <= sample.memoryTotal)
+}
+
+// MARK: Wider cleanup
+
+@Test func cleaningGoesToTheTrashUnlessAskedOtherwise() throws {
+    let box = try Sandbox()
+    try box.file("Library/Caches/one/x")
+    try box.file("Library/Caches/two/x")
+    try box.file(".gradle/caches/x")
+    var report = box.cleaner.clean([box.item(.appCache, "Library/Caches/one")], usage: idle)
+    #expect(report.trashed == 0 && report.removed.count == 1 && box.trashedCount == 1)
+    report = box.cleaner.clean([box.item(.appCache, "Library/Caches/two")], usage: idle, skipTrash: true)
+    #expect(report.removed.count == 1 && box.trashedCount == 1)
+    // A costly item still goes to the Trash.
+    let gradle = try #require(box.policy.candidates().first { $0.title == "Gradle" })
+    #expect(!gradle.isSafe)
+    _ = box.cleaner.clean([gradle], usage: idle, skipTrash: true)
+    #expect(box.trashedCount == 2 && !box.exists(".gradle/caches"))
+}
+
+@Test func accountsAndSecurityAgentsAreNeverOffered() throws {
+    let box = try Sandbox()
+    for name in ["com.1password.1password", "Bitwarden", "com.crowdstrike.falcon", "CloudKit", "PassKit"] {
+        try box.file("Library/Caches/\(name)/x")
+        try box.file("Library/Containers/\(name)/Data/Library/Caches/x/y")
+    }
+    #expect(box.policy.candidates().isEmpty)
+}
+
+@Test func onlyNamedFoldersInsideAppsAreOffered() throws {
+    let box = try Sandbox()
+    let support = "Library/Application Support/"
+    try box.file(support + "Chat/Cache/x")
+    try box.file(support + "Chat/Code Cache/x")
+    try box.file(support + "Chat/Local Storage/x")
+    try box.file(support + "Notes/Cache/x")
+    try box.file("Library/Containers/com.foo.app/Data/Library/Caches/tmp/x")
+    try box.file("Library/Containers/com.foo.app/Data/Documents/keep")
+    try box.file("Library/Containers/com.apple.Safari/Data/Library/Caches/tmp/x")
+    let titles = Set(box.policy.candidates().map(\.title))
+    #expect(titles == ["Chat / Cache", "Chat / Code Cache", "com.foo.app / tmp"])
+    #expect(!box.policy.allows(box.item(.appInternal, support + "Chat/Local Storage")))
+    #expect(!box.policy.allows(box.item(.appInternal, "Library/Containers/com.foo.app/Data/Documents")))
+    let item = try #require(box.policy.candidates().first { $0.title == "Chat / Cache" })
+    #expect(UsageIndex(names: ["chat"], paths: []).isUsing(item))
+    #expect(UsageIndex(names: [], paths: ["--user-data-dir=\(box.home)/\(support)Chat"]).isUsing(item))
+    #expect(!idle.isUsing(item))
+}
+
+@Test func dotNetOutputNeedsAProjectFile() throws {
+    let box = try Sandbox()
+    try box.file("Developer/api/bin/x.dll")
+    try box.file("Developer/api/obj/x.dll")
+    try box.file("Developer/api/Api.csproj", size: 10)
+    try box.file("Developer/scripts/bin/run")
+    #expect(box.policy.candidates().map(\.title) == ["api / bin", "api / obj"])
+    #expect(!box.policy.allows(box.item(.buildOutput, "Developer/scripts/bin")))
+}
+
+@Test func automaticCleaningSkipsCostlyItemsAndDownloads() throws {
+    let box = try Sandbox()
+    try box.file("Library/Caches/ms-playwright/x")
+    try box.file("Library/Caches/plain/x")
+    try box.file(".npm/_cacache/x")
+    try box.file(".m2/repository/x")
+    try box.file("Downloads/old.dmg", age: 60)
+    let safe = box.policy.candidates(safeOnly: true)
+    #expect(Set(safe.map(\.title)) == ["plain", "npm"] && safe.allSatisfy(\.isSafe))
+}
+
+@Test func onlyOldInstallersAreOffered() async throws {
+    let box = try Sandbox()
+    try box.file("Downloads/old.dmg", age: 60)
+    try box.file("Downloads/new.dmg")
+    try box.file("Downloads/thesis.zip", age: 60)
+    #expect(await box.cleaner.scan(usage: idle).map(\.title) == ["old.dmg"])
+}
+
+@Test func catalogEntriesAreHomeRelativeAndDistinct() {
+    for entry in Catalog.entries {
+        #expect(!entry.path.hasPrefix("/") && !entry.path.contains("..") && entry.path.contains("/"))
+        #expect(!entry.note.isEmpty)
+    }
+    #expect(Catalog.byPath.count == Catalog.entries.count)
+}
+
+// MARK: Uninstaller
+
+@Test func uninstallTakesOnlyTheAppsOwnFiles() throws {
+    let box = try Sandbox()
+    let path = try box.app("Foo", "com.acme.foo")
+    try box.app("Foo Pro", "com.acme.foo.pro")
+    for file in ["Preferences/com.acme.foo.plist", "Caches/com.acme.foo/x", "Containers/com.acme.foo.helper/x",
+                 "Application Support/Foo/x", "Preferences/com.acme.foo.pro.plist", "Caches/com.acme.foobar/x",
+                 "Application Support/Other/x"] {
+        try box.file("Library/" + file)
+    }
+    let tool = box.uninstaller()
+    let app = try #require(tool.apps().first { $0.path == path })
+    let found = tool.leftovers(of: app, among: tool.apps())
+    #expect(Set(found.filter(\.isExact).map { ($0.path as NSString).lastPathComponent })
+        == ["com.acme.foo.plist", "com.acme.foo", "com.acme.foo.helper"])
+    #expect(found.filter { !$0.isExact }.map(\.path) == [box.home + "/Library/Application Support/Foo"])
+
+    // A path the rules did not find is ignored even when asked for.
+    let chosen = Set(found.filter(\.isExact).map(\.path) + [box.home + "/Library/Application Support/Other"])
+    let report = tool.remove(app, with: chosen, usage: idle)
+    #expect(report.removed.count == 4 && report.failures.isEmpty)
+    #expect(box.exists("Library/Application Support/Other") && box.exists("Library/Application Support/Foo"))
+    #expect(box.exists("Library/Preferences/com.acme.foo.pro.plist") && box.exists("Applications/Foo Pro.app"))
+}
+
+@Test func appsThatCannotGoKeepTheirFiles() throws {
+    let box = try Sandbox()
+    let path = try box.app("Foo", "com.acme.foo")
+    try box.app("Safari", "com.apple.Safari")
+    try box.file("Library/Caches/com.acme.foo/x")
+    struct Refused: Error {}
+    let tool = Uninstaller(home: box.home, appFolders: [box.home + "/Applications"],
+                           remover: Remover { _ in throw Refused() }) { _ in false }
+    let app = try #require(tool.apps().first { $0.path == path })
+    let chosen: Set = [box.home + "/Library/Caches/com.acme.foo"]
+    #expect(tool.remove(app, with: chosen, usage: idle).removed.isEmpty)
+    #expect(box.uninstaller().remove(app, with: chosen, usage: UsageIndex(names: [], paths: [path + "/Contents/MacOS/Foo"])).removed.isEmpty)
+    #expect(box.exists("Library/Caches/com.acme.foo/x") && box.exists("Applications/Foo.app"))
+    let safari = try #require(tool.apps().first { $0.name == "Safari" })
+    #expect(!tool.canRemove(safari))
+    #expect(!Uninstaller.isBundleID("../../Documents") && !Uninstaller.isBundleID("a/b.c"))
+}
+
+@Test func appsInstalledByAnAdministratorGoThroughFinder() throws {
+    let box = try Sandbox()
+    let path = try box.app("Foo", "com.acme.foo")
+    try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: path)
+    defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: path) }
+    struct Asked: LocalizedError { var errorDescription: String? { "Asked" } }
+    struct Direct: Error {}
+    let tool = Uninstaller(home: box.home, appFolders: [box.home + "/Applications"],
+                           remover: Remover(trashAsAdmin: { _ in throw Asked() }) { _ in throw Direct() }) { _ in false }
+    let app = try #require(tool.apps().first)
+    #expect(app.needsAdmin)
+    let report = tool.remove(app, with: [], usage: idle)
+    #expect(report.failures.first?.reason.contains("Asked") == true && box.exists("Applications/Foo.app"))
+}
+
+@Test func orphansNeedAnUnknownVendor() throws {
+    let box = try Sandbox()
+    try box.app("Foo", "com.acme.foo")
+    for name in ["com.gone.app", "com.acme.other", "com.elsewhere.tool.helper", "com.apple.thing", "com.1password.x", "org.swift.swiftpm", "notes.txt"] {
+        try box.file("Library/Caches/\(name)/x")
+    }
+    let tool = box.uninstaller(known: ["com.elsewhere.tool"])
+    #expect(tool.orphans(among: tool.apps(), usage: idle).map(\.owner) == ["com.gone.app"])
+    let busy = UsageIndex(names: ["com.gone.app"], paths: [])
+    #expect(tool.orphans(among: tool.apps(), usage: busy).isEmpty)
+}
+
+// MARK: Large files
+
+@Test func duplicatesMatchByContentAndOneCopyStays() throws {
+    let box = try Sandbox()
+    try box.file("Movies/a.mov", age: 9, size: 6_000_000)
+    try box.file("Downloads/b.mov", size: 6_000_000)
+    // Same length, same start and end, different middle.
+    let other = try box.file("Downloads/c.mov", size: 6_000_000)
+    let handle = try #require(FileHandle(forWritingAtPath: other))
+    try handle.seek(toOffset: 3_000_000)
+    try handle.write(contentsOf: Data([9]))
+    try handle.close()
+    try box.file("Library/d.mov", size: 6_000_000)
+    try box.file("Developer/app/f.mov", size: 6_000_000)
+    try box.file("tool/.git/HEAD", size: 1)
+    try box.file("tool/deep/g.mov", size: 6_000_000)
+    try box.file("Pictures/Photos.photoslibrary/e.mov", size: 6_000_000)
+
+    let finder = LargeFileFinder(home: box.home, remover: box.remover)
+    let scan = finder.scan()
+    #expect(scan.duplicates.map { $0.files.map(\.name) } == [["a.mov", "b.mov"]])
+    let report = finder.remove(Set(scan.duplicates[0].files.map(\.path)), from: scan, usage: idle)
+    #expect(report.removed.count == 1 && report.failures.count == 1)
+    #expect(box.exists("Movies/a.mov") != box.exists("Downloads/b.mov"))
+}
+
+@Test func filesChangedAfterTheScanStay() throws {
+    let box = try Sandbox()
+    let path = try box.file("Movies/a.mov", size: 101_000_000)
+    let finder = LargeFileFinder(home: box.home, remover: box.remover)
+    let scan = finder.scan()
+    #expect(scan.files.map(\.path) == [path])
+    try box.file("Movies/a.mov", size: 102_000_000)
+    #expect(finder.remove([path], from: scan, usage: idle).removed.isEmpty && box.exists("Movies/a.mov"))
+    #expect(finder.remove([box.home], from: scan, usage: idle).removed.isEmpty)
+}
+
+@Test func sharedModelBlobsSurvive() throws {
+    let box = try Sandbox()
+    let root = box.home + "/.ollama/models"
+    func blob(_ digit: String) throws -> String {
+        let hash = String(repeating: digit, count: 64)
+        try box.file(root + "/blobs/sha256-" + hash)
+        return "sha256:" + hash
+    }
+    let (a, b, shared) = (try blob("a"), try blob("b"), try blob("c"))
+    for (name, own) in [("one", a), ("two", b)] {
+        let path = try box.file(root + "/manifests/registry/library/\(name)/latest", size: 1)
+        try Data(#"{"config":{"digest":"\#(own)"},"layers":[{"digest":"\#(shared)"}]}"#.utf8).write(to: URL(fileURLWithPath: path))
+    }
+    let tool = LocalModels(home: box.home, remover: box.remover)
+    let models = tool.find()
+    #expect(Set(models.map(\.name)) == ["one:latest", "two:latest"])
+    let one = try #require(models.first { $0.name == "one:latest" })
+    #expect(tool.remove([one.id], usage: idle).removed.count == 2)
+    #expect(tool.find().map(\.paths.count) == [3])
+    #expect(box.exists(".ollama/models/blobs/sha256-" + String(repeating: "c", count: 64)))
 }

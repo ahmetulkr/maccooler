@@ -242,7 +242,10 @@ extension CleanupKind {
     var title: String {
         switch self {
         case .appCache: L("Uygulama önbellekleri")
+        case .appInternal: L("Uygulama içi önbellekler")
         case .packageCache: L("Paket yöneticisi önbellekleri")
+        case .developer: L("Geliştirici araçları")
+        case .installer: L("Eski kurulum dosyaları")
         case .log: L("Eski günlükler")
         case .buildOutput: L("Proje derleme çıktıları")
         case .tempSession: L("Eski Claude Code oturum dosyaları")
@@ -253,7 +256,10 @@ extension CleanupKind {
     var note: String {
         switch self {
         case .appCache: L("Uygulamalar gerektiğinde yeniden oluşturur.")
+        case .appInternal: L("Uygulamaların kendi klasöründeki geçici dosyalar. Verilerin ve oturumların kalır.")
         case .packageCache: L("Paketler gerektiğinde yeniden indirilir.")
+        case .developer: L("Xcode, Android ve kod düzenleyicilerin geçici dosyaları.")
+        case .installer: L("İndirilenler'de 14 günden eski DMG, PKG ve XIP dosyaları.")
         case .log: L("7 günden uzun süredir değişmeyen kayıtlar.")
         case .buildOutput: L("Yeniden derlemek ya da yüklemek zaman alır. build klasöründe hazır APK/IPA olabilir.")
         case .tempSession: L("3 gündür değişmeyen geçici klasörler. İçinde saklamak istediğin çıktı olabilir.")
@@ -277,7 +283,7 @@ struct CleanupPage: View {
                 ContentUnavailableView {
                     Label(L("Henüz taranmadı"), systemImage: "sparkles")
                 } description: {
-                    Text(L("Önbellek, günlük, derleme çıktısı ve eski geçici dosyalar aranır."))
+                    Text(L("Önbellek, günlük, derleme çıktısı, geliştirici araçları ve eski kurulum dosyaları aranır. macOS, İndirilenler için izin sorabilir."))
                 } actions: {
                     Button(L("Taramayı Başlat")) { Task { await model.scan() } }
                         .buttonStyle(.borderedProminent).controlSize(.large)
@@ -288,8 +294,8 @@ struct CleanupPage: View {
                 if model.items.isEmpty {
                     ContentUnavailableView(L("Temizlenecek bir şey kalmadı"), systemImage: "checkmark.circle")
                 }
-                group(L("Güvenle silinebilir"), kinds: CleanupKind.allCases.filter(\.isSafe))
-                group(L("Gözden geçir"), kinds: CleanupKind.allCases.filter { !$0.isSafe })
+                group(L("Güvenle silinebilir"), note: L("Uygulamalar bunları kendisi yeniden oluşturur."), isSafe: true)
+                group(L("Gözden geçir"), note: L("Kaybolan bir şey olabilir ya da yeniden indirmek gerekir. Kendiliğinden seçilmez."), isSafe: false)
                 if !model.canReadTrash {
                     Card {
                         Finding(icon: "lock.fill", tint: .blue, title: L("Çöp Kutusu okunamadı"),
@@ -312,7 +318,8 @@ struct CleanupPage: View {
     }
 
     private var confirmation: String {
-        let permanent = model.selectedItems.filter { $0.kind.deletesPermanently }.reduce(0) { $0 + $1.bytes }
+        let skipTrash = model.skipsTrash
+        let permanent = model.selectedItems.filter { $0.kind == .trash || skipTrash && $0.isSafe }.reduce(0) { $0 + $1.bytes }
         let trashed = model.selectedBytes - permanent
         var parts: [String] = []
         if permanent > 0 { parts.append(L("\(permanent.size) kalıcı olarak silinir.")) }
@@ -321,46 +328,49 @@ struct CleanupPage: View {
     }
 
     private var actionBar: some View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading) {
-                Text(model.selectedBytes.size).font(.title3.weight(.semibold)).monospacedDigit()
-                Text(L("\(model.selectedItems.count) öğe seçili")).font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer()
+        ActionBar(bytes: model.selectedBytes, count: model.selectedItems.count) {
             Button(L("Yeniden Tara")) { Task { await model.scan() } }
             Button(model.isCleaning ? L("Temizleniyor…") : L("Temizle…")) { confirming = true }
                 .buttonStyle(.borderedProminent)
                 .disabled(model.selectedItems.isEmpty)
         }
-        .controlSize(.large)
         .disabled(model.isCleaning)
-        .padding(.horizontal, 20).padding(.vertical, 12)
-        .glassEffect(.regular, in: .rect(cornerRadius: 20))
-        .frame(maxWidth: 804)
-        .padding(.horizontal, 28).padding(.bottom, 16)
     }
 
     private func reportCard(_ report: CleanupReport) -> some View {
         Card {
-            Finding(icon: "checkmark.circle.fill", tint: .green, title: L("\(report.deleted.size) silindi"),
-                    text: report.trashed > 0
+            Finding(icon: "checkmark.circle.fill", tint: .green,
+                    title: report.deleted > 0 || report.trashed == 0
+                        ? L("\(report.deleted.size) silindi") : L("\(report.trashed.size) Çöp Kutusu'na taşındı"),
+                    text: report.trashed == 0 ? L("Boş alan: \(model.storage.free.size).")
+                        : report.deleted > 0
                         ? L("\(report.trashed.size) Çöp Kutusu'na taşındı. Boş alan: \(model.storage.free.size).")
-                        : L("Boş alan: \(model.storage.free.size).")) {
-                Button(L("Kapat")) { model.report = nil }
+                        : L("Fikrini değiştirirsen Finder'da Geri Koy de. Alan, Çöp Kutusu boşaltılınca açılır.")) {
+                HStack {
+                    if report.trashed > 0 { Button(L("Çöp Kutusu'nu Aç")) { Model.openTrash() } }
+                    Button(L("Kapat")) { model.report = nil }
+                }
             }
-            ForEach(Array(report.failures.enumerated()), id: \.offset) { _, failure in
-                Text("\(failure.title): \(failure.reason)").font(.callout).foregroundStyle(.secondary)
-            }
+            FailureList(failures: report.failures)
         }
     }
 
     @ViewBuilder
-    private func group(_ title: String, kinds: [CleanupKind]) -> some View {
-        let visible = kinds.filter { kind in model.items.contains { $0.kind == kind } }
+    private func group(_ title: String, note: String, isSafe: Bool) -> some View {
+        let items = model.items.filter { $0.isSafe == isSafe }
+        let visible = CleanupKind.allCases.filter { kind in items.contains { $0.kind == kind } }
         if !visible.isEmpty {
-            Card(title: title) {
+            Card {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack {
+                        Text(title).font(.headline)
+                        Spacer()
+                        Text(items.reduce(0) { $0 + $1.bytes }.size).font(.headline).monospacedDigit()
+                    }
+                    Text(note).font(.callout).foregroundStyle(.secondary)
+                }
                 ForEach(visible, id: \.self) { kind in
-                    KindRow(kind: kind, items: model.items.filter { $0.kind == kind })
+                    KindRow(kind: kind, items: items.filter { $0.kind == kind })
                 }
             }
         }
@@ -380,8 +390,19 @@ private struct KindRow: View {
             VStack(spacing: 8) {
                 ForEach(items) { item in
                     HStack {
-                        Toggle(isOn: binding(item)) { Text(item.title).lineLimit(1).truncationMode(.middle) }
-                            .disabled(item.inUse)
+                        Toggle(isOn: binding(item)) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(item.title).lineLimit(1).truncationMode(.middle)
+                                if let detail = detail(item) {
+                                    Text(detail).font(.caption).foregroundStyle(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        }
+                        .disabled(item.inUse)
+                        if item.isActiveProject {
+                            Text(L("Etkin proje")).font(.caption).foregroundStyle(.orange)
+                        }
                         if item.inUse {
                             Text(L("Kullanımda")).font(.caption).foregroundStyle(.secondary)
                         }
@@ -412,6 +433,13 @@ private struct KindRow: View {
             }
             .padding(.vertical, 4)
         }
+    }
+
+    private func detail(_ item: CleanupItem) -> String? {
+        if let date = item.lastWorked, date > .distantPast {
+            return L("Projedeki son değişiklik: \(date.formatted(.relative(presentation: .named).locale(appLocale)))")
+        }
+        return item.note.isEmpty ? nil : item.note
     }
 
     private func binding(_ item: CleanupItem) -> Binding<Bool> {

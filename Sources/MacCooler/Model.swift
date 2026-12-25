@@ -23,6 +23,11 @@ final class Model {
     var batteryHealth: BatteryHealth?
     let pilot = AutoPilot()
     let performance = PerformanceMonitor()
+    let appsStore = AppsStore()
+    let filesStore = FilesStore()
+    /// Without Full Disk Access other apps' containers are left alone.
+    var canReadLibrary: Bool { CleanupPolicy().canReadTrash }
+    var skipsTrash: Bool { UserDefaults.standard.bool(forKey: AutoKey.skipTrash) }
     /// Set only for README screenshots, so real readings never replace the made-up ones.
     @ObservationIgnored var isDemo = false
 
@@ -40,7 +45,7 @@ final class Model {
     var selectedItems: [CleanupItem] { items.filter { selected.contains($0.id) && !$0.inUse } }
     var selectedBytes: UInt64 { selectedItems.reduce(0) { $0 + $1.bytes } }
     var safeBytes: UInt64 {
-        items.filter { $0.kind.isSafe && !$0.inUse }.reduce(0) { $0 + $1.bytes }
+        items.filter { $0.isSafe && !$0.inUse }.reduce(0) { $0 + $1.bytes }
     }
     var uptimeDays: Int { Int(Date.now.timeIntervalSince(memory.bootDate) / 86_400) }
 
@@ -89,7 +94,7 @@ final class Model {
             }
         }.value
         items = found
-        selected = Set(found.filter { $0.kind.isSafe && !$0.inUse }.map(\.id))
+        selected = Set(found.filter { $0.isSafe && !$0.inUse }.map(\.id))
         canReadTrash = CleanupPolicy().canReadTrash
         scanProgress = nil
         hasScanned = true
@@ -99,9 +104,9 @@ final class Model {
         let targets = selectedItems
         guard !targets.isEmpty, !isCleaning else { return }
         isCleaning = true
-        let ids = Self.runningBundleIDs()
+        let ids = Self.runningBundleIDs(), skipTrash = skipsTrash
         let result = await Task.detached(priority: .userInitiated) {
-            Cleaner().clean(targets, usage: UsageIndex.current(bundleIDs: ids))
+            Cleaner().clean(targets, usage: UsageIndex.current(bundleIDs: ids), skipTrash: skipTrash)
         }.value
         items.removeAll { result.removed.contains($0.id) }
         selected.subtract(result.removed)
@@ -115,12 +120,12 @@ final class Model {
         guard scanProgress == nil, !isCleaning else { return nil }
         isCleaning = true
         defer { isCleaning = false }
-        let ids = Self.runningBundleIDs()
+        let ids = Self.runningBundleIDs(), skipTrash = skipsTrash
         let result = await Task.detached(priority: .utility) {
             let cleaner = Cleaner()
             let found = await cleaner.scan(usage: .current(bundleIDs: ids), safeOnly: true)
-            let targets = found.filter { $0.kind.isSafe && !$0.inUse }
-            return cleaner.clean(targets, usage: .current(bundleIDs: ids))
+            let targets = found.filter { $0.isSafe && !$0.inUse }
+            return cleaner.clean(targets, usage: .current(bundleIDs: ids), skipTrash: skipTrash)
         }.value
         items.removeAll { result.removed.contains($0.id) }
         selected.subtract(result.removed)
@@ -242,6 +247,10 @@ final class Model {
 
     static func reveal(_ path: String) {
         NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+    }
+
+    static func openTrash() {
+        NSWorkspace.shared.open(URL(fileURLWithPath: NSHomeDirectory() + "/.Trash"))
     }
 
     static func openSettings(_ pane: String) {

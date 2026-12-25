@@ -2,12 +2,11 @@ import Darwin
 import Foundation
 
 public enum CleanupKind: String, CaseIterable, Sendable {
-    case appCache, packageCache, log, buildOutput, tempSession, oldVersion, trash
+    case appCache, appInternal, packageCache, developer, log
+    case buildOutput, installer, tempSession, oldVersion, trash
 
-    /// Rebuilt automatically, so it is deleted directly. Everything else goes to the Trash,
-    /// except the Trash's own contents.
-    public var isSafe: Bool { self == .appCache || self == .packageCache || self == .log }
-    public var deletesPermanently: Bool { isSafe || self == .trash }
+    /// The default for the kind; the catalog can mark a single item as costly.
+    var isSafe: Bool { self == .appCache || self == .appInternal || self == .log }
 }
 
 public struct CleanupItem: Identifiable, Sendable {
@@ -21,11 +20,33 @@ public struct CleanupItem: Identifiable, Sendable {
     public var inUse = false
     /// For the Trash: only what was there during the scan may be deleted.
     public var children: [String] = []
+    /// The app rebuilds it on its own. Only these items are preselected or cleaned automatically.
+    public let isSafe: Bool
+    public let note: String
+    /// For build output: when the project itself last changed.
+    public var lastWorked: Date?
+    /// Names and folders that show the owning app is running.
+    let owners: [String]
+    let ownerPath: String?
 
-    public init(kind: CleanupKind, path: String, title: String) {
+    public init(kind: CleanupKind, path: String, title: String, isSafe: Bool? = nil, note: String = "",
+                owners: [String] = [], ownerPath: String? = nil) {
         self.kind = kind
         self.path = path
         self.title = title
+        self.isSafe = isSafe ?? kind.isSafe
+        self.note = note
+        self.owners = owners
+        self.ownerPath = ownerPath
+    }
+
+    init(_ entry: CatalogEntry, home: String) {
+        self.init(kind: entry.kind, path: home + "/" + entry.path, title: entry.title,
+                  isSafe: entry.isSafe, note: entry.note, owners: entry.apps)
+    }
+
+    public var isActiveProject: Bool {
+        lastWorked.map { Date.now.timeIntervalSince($0) < 14 * 86_400 } ?? false
     }
 }
 
@@ -56,24 +77,32 @@ public struct UsageIndex: Sendable {
 
     func isUsing(_ item: CleanupItem) -> Bool {
         if item.kind == .trash { return false }
-        if item.kind == .appCache {
-            let folder = (item.path as NSString).lastPathComponent.lowercased()
-            var candidates = folder == "google" ? ["google chrome", "com.google.chrome"] : [folder]
-            // `com.vendor.app` also counts as running when a process is simply called `app`.
-            if let last = folder.split(separator: ".").last, last.count >= 4 {
-                candidates.append(String(last))
-            }
-            for candidate in candidates where names.contains(where: {
-                $0 == candidate || $0.hasPrefix(candidate + ".") || $0.hasPrefix(candidate + " ")
-                    || candidate.hasPrefix($0 + ".")
-            }) { return true }
-        }
+        if item.kind == .appCache, isRunning((item.path as NSString).lastPathComponent) { return true }
+        if item.owners.contains(where: isRunning) { return true }
         // `/tmp` is a symlink to `/private/tmp`; processes may use either spelling.
-        var spellings = [item.path]
+        var spellings = [item.path] + [item.ownerPath].compactMap { $0 }
         if item.path.hasPrefix("/private/tmp/") {
             spellings.append(String(item.path.dropFirst("/private".count)))
         }
-        return paths.contains { path in
+        return isOpen(spellings)
+    }
+
+    /// Whether an app known by its folder name or bundle ID is running.
+    func isRunning(_ name: String) -> Bool {
+        let name = name.lowercased()
+        var candidates = name == "google" ? ["google chrome", "com.google.chrome"] : [name]
+        // `com.vendor.app` also counts as running when a process is simply called `app`.
+        if let last = name.split(separator: ".").last, last.count >= 4 { candidates.append(String(last)) }
+        return candidates.contains { candidate in
+            names.contains {
+                $0 == candidate || $0.hasPrefix(candidate + ".") || $0.hasPrefix(candidate + " ")
+                    || candidate.hasPrefix($0 + ".")
+            }
+        }
+    }
+
+    func isOpen(_ spellings: [String]) -> Bool {
+        paths.contains { path in
             spellings.contains { path == $0 || path.hasSuffix("=" + $0) || path.contains($0 + "/") }
         }
     }
@@ -87,16 +116,27 @@ public struct CleanupPolicy: Sendable {
     public static let logAge: TimeInterval = 7 * 86_400
     public static let sessionAge: TimeInterval = 3 * 86_400
 
-    static let markers: [String: String] = [
-        "node_modules": "package.json", ".next": "package.json",
-        ".build": "Package.swift", "target": "Cargo.toml",
-        "build": "pubspec.yaml", ".dart_tool": "pubspec.yaml", "Pods": "Podfile",
+    public static let installerAge: TimeInterval = 14 * 86_400
+
+    /// A folder counts as build output only next to one of its project files.
+    static let markers: [String: [String]] = [
+        "node_modules": ["package.json"], ".next": ["package.json"], ".nuxt": ["package.json"],
+        ".turbo": ["package.json"], ".parcel-cache": ["package.json"], ".svelte-kit": ["package.json"],
+        ".angular": ["package.json"], ".build": ["Package.swift"], "target": ["Cargo.toml", "pom.xml"],
+        "build": ["pubspec.yaml", "build.gradle", "build.gradle.kts"], ".dart_tool": ["pubspec.yaml"],
+        ".gradle": ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"],
+        "Pods": ["Podfile"], ".venv": ["pyproject.toml", "requirements.txt"],
+        "venv": ["pyproject.toml", "requirements.txt"],
+        "bin": ["*.csproj", "*.fsproj", "*.vbproj"], "obj": ["*.csproj", "*.fsproj", "*.vbproj"],
     ]
-    static let packageCaches: [(String, String)] = [
-        (".npm/_cacache", "npm"), (".local/share/NuGet/http-cache", "NuGet"),
-        (".gradle/caches", "Gradle"), (".bun/install/cache", "Bun"),
-        (".cargo/registry/cache", "Cargo"),
-    ]
+
+    /// Whether a folder holding these entries is the project that writes `name`.
+    static func isBuildOutput(_ name: String, beside entries: [String]) -> Bool {
+        (markers[name] ?? []).contains { marker in
+            marker.hasPrefix("*") ? entries.contains { $0.hasSuffix(marker.dropFirst()) } : entries.contains(marker)
+        }
+    }
+    static let installers: Set<String> = ["dmg", "pkg", "mpkg", "xip"]
     static let versionFolders: [(String, String)] = [
         (".local/share/claude/versions", "Claude Code"),
         (".local/share/cursor-agent/versions", "Cursor Agent"),
@@ -127,11 +167,17 @@ public struct CleanupPolicy: Sendable {
 
         switch item.kind {
         case .appCache:
-            return parent == home + "/Library/Caches" && !name.lowercased().hasPrefix("com.apple.")
+            return parent == home + "/Library/Caches" && isThirdParty(name)
+        case .appInternal:
+            return isElectronCache(path) || isContainerCache(path)
         case .log:
-            return parent == home + "/Library/Logs"
-        case .packageCache:
-            return Self.packageCaches.contains { path == home + "/" + $0.0 }
+            return parent == home + "/Library/Logs" && !Catalog.isSensitive(name)
+        case .packageCache, .developer:
+            guard path.hasPrefix(home + "/") else { return false }
+            return Catalog.byPath[String(path.dropFirst(home.count + 1))]?.kind == item.kind
+        case .installer:
+            return parent == home + "/Downloads" && info.st_mode & S_IFMT == S_IFREG
+                && Self.installers.contains((name as NSString).pathExtension.lowercased())
         case .oldVersion:
             return Self.versionFolders.contains { parent == home + "/" + $0.0 }
         case .tempSession:
@@ -139,11 +185,34 @@ public struct CleanupPolicy: Sendable {
         case .trash:
             return path == home + "/.Trash"
         case .buildOutput:
-            guard let marker = Self.markers[name],
+            guard Self.markers[name] != nil,
                   Self.projectRoots.contains(where: { path.hasPrefix(home + "/" + $0 + "/") })
             else { return false }
-            return FileManager.default.fileExists(atPath: parent + "/" + marker)
+            let entries = (try? FileManager.default.contentsOfDirectory(atPath: parent)) ?? []
+            return Self.isBuildOutput(name, beside: entries)
         }
+    }
+
+    private func isThirdParty(_ name: String) -> Bool {
+        !name.lowercased().hasPrefix("com.apple.") && !Catalog.isSensitive(name)
+    }
+
+    /// ~/Library/Application Support/<app>/<cache>, only when the app keeps Chromium's own layout.
+    private func isElectronCache(_ path: String) -> Bool {
+        let parts = path.split(separator: "/").map(String.init), base = home.split(separator: "/").count
+        guard path.hasPrefix(home + "/Library/Application Support/"), parts.count == base + 4 else { return false }
+        let folder = (path as NSString).deletingLastPathComponent
+        return Catalog.electronCaches.contains(parts[base + 3]) && isThirdParty(parts[base + 2])
+            && FileManager.default.fileExists(atPath: folder + "/Code Cache")
+            && FileManager.default.fileExists(atPath: folder + "/Local Storage")
+    }
+
+    /// ~/Library/Containers/<id>/Data/Library/Caches/<item>
+    private func isContainerCache(_ path: String) -> Bool {
+        let parts = path.split(separator: "/").map(String.init), base = home.split(separator: "/").count
+        guard path.hasPrefix(home + "/Library/Containers/"), parts.count == base + 7 else { return false }
+        return Array(parts[(base + 3)..<(base + 6)]) == ["Data", "Library", "Caches"]
+            && isThirdParty(parts[base + 2]) && isThirdParty(parts[base + 6])
     }
 
     /// Without Full Disk Access macOS hides the Trash, which must not look like an empty one.
@@ -161,15 +230,37 @@ public struct CleanupPolicy: Sendable {
             ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).sorted()
         }
         for name in children(home + "/Library/Caches") {
-            items.append(.init(kind: .appCache, path: home + "/Library/Caches/" + name, title: name))
+            let cost = Catalog.costlyCaches[name.lowercased()]
+            items.append(.init(kind: .appCache, path: home + "/Library/Caches/" + name, title: name,
+                               isSafe: cost == nil, note: cost ?? ""))
         }
-        for (path, title) in Self.packageCaches {
-            items.append(.init(kind: .packageCache, path: home + "/" + path, title: title))
+        items += Catalog.entries.map { CleanupItem($0, home: home) }
+        let support = home + "/Library/Application Support/"
+        for app in children(support) where isThirdParty(app) {
+            for name in Catalog.electronCaches.sorted() {
+                items.append(.init(kind: .appInternal, path: support + app + "/" + name, title: "\(app) / \(name)",
+                                   owners: [app], ownerPath: support + app))
+            }
+        }
+        // Without Full Disk Access every container would raise its own permission prompt.
+        if canReadTrash {
+            let containers = home + "/Library/Containers/"
+            for id in children(containers) where isThirdParty(id) {
+                let caches = containers + id + "/Data/Library/Caches/"
+                for name in children(caches) {
+                    items.append(.init(kind: .appInternal, path: caches + name, title: "\(id) / \(name)",
+                                       owners: [id], ownerPath: containers + id))
+                }
+            }
         }
         for name in children(home + "/Library/Logs") {
             items.append(.init(kind: .log, path: home + "/Library/Logs/" + name, title: name))
         }
-        if safeOnly { return items.filter(allows) }
+        if safeOnly { return items.filter { $0.isSafe && allows($0) } }
+        for name in children(home + "/Downloads")
+        where Self.installers.contains((name as NSString).pathExtension.lowercased()) {
+            items.append(.init(kind: .installer, path: home + "/Downloads/" + name, title: name))
+        }
         for name in children(tempSessions) {
             items.append(.init(kind: .tempSession, path: tempSessions + "/" + name, title: name))
         }
@@ -205,14 +296,15 @@ public struct CleanupPolicy: Sendable {
             guard depth <= maxDepth, !Task.isCancelled,
                   let entries = try? FileManager.default.contentsOfDirectory(atPath: folder)
             else { return }
-            let names = Set(entries)
             for name in entries.sorted() {
                 let path = folder + "/" + name
                 var info = stat()
                 guard lstat(path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR else { continue }
-                if let marker = Self.markers[name], names.contains(marker) {
+                if Self.isBuildOutput(name, beside: entries) {
                     let project = (folder as NSString).lastPathComponent
-                    found.append(.init(kind: .buildOutput, path: path, title: "\(project) / \(name)"))
+                    var item = CleanupItem(kind: .buildOutput, path: path, title: "\(project) / \(name)")
+                    item.lastWorked = Self.lastWorked(folder, entries)
+                    found.append(item)
                 } else if !name.hasPrefix("."), Self.markers[name] == nil {
                     visit(path, depth + 1)
                 }
@@ -222,10 +314,20 @@ public struct CleanupPolicy: Sendable {
         return found
     }
 
+    /// The newest change in a project, leaving out what builds write.
+    static func lastWorked(_ folder: String, _ entries: [String]) -> Date {
+        (entries.filter { markers[$0] == nil && $0 != ".DS_Store" } + [".git/index", ".git/logs/HEAD"]).compactMap { name in
+            var info = stat()
+            guard lstat(folder + "/" + name, &info) == 0 else { return nil }
+            return Date(timeIntervalSince1970: TimeInterval(info.st_mtimespec.tv_sec))
+        }.max() ?? .distantPast
+    }
+
     func isOldEnough(_ item: CleanupItem, now: Date = .now) -> Bool {
         switch item.kind {
         case .log: now.timeIntervalSince(item.newest) > Self.logAge
         case .tempSession: now.timeIntervalSince(item.newest) > Self.sessionAge
+        case .installer: now.timeIntervalSince(item.newest) > Self.installerAge
         default: true
         }
     }
@@ -241,7 +343,12 @@ public struct CleanupReport: Sendable {
 
 public struct Cleaner: Sendable {
     public let policy: CleanupPolicy
-    public init(policy: CleanupPolicy = .init()) { self.policy = policy }
+    let remover: Remover
+    public init(policy: CleanupPolicy = .init()) { self.init(policy: policy, remover: .system) }
+    init(policy: CleanupPolicy, remover: Remover) {
+        self.policy = policy
+        self.remover = remover
+    }
 
     public func scan(
         usage: UsageIndex, safeOnly: Bool = false,
@@ -277,7 +384,9 @@ public struct Cleaner: Sendable {
             .sorted { $0.bytes > $1.bytes }
     }
 
-    public func clean(_ items: [CleanupItem], usage: UsageIndex) -> CleanupReport {
+    /// Everything goes to the Trash, so it can be put back. `skipTrash` deletes safe items directly;
+    /// emptying the Trash is always permanent.
+    public func clean(_ items: [CleanupItem], usage: UsageIndex, skipTrash: Bool = false) -> CleanupReport {
         var report = CleanupReport()
         let manager = FileManager.default
         // The Trash goes first so items moved there in this same run stay recoverable.
@@ -290,7 +399,7 @@ public struct Cleaner: Sendable {
                 report.failures.append((item.title, L("Şu anda kullanılıyor, atlandı")))
                 continue
             }
-            if item.kind == .log || item.kind == .tempSession {
+            if item.kind == .log || item.kind == .tempSession || item.kind == .installer {
                 var fresh = item
                 fresh.newest = Disk.measure(item.path).newest
                 guard policy.isOldEnough(fresh) else {
@@ -307,11 +416,11 @@ public struct Cleaner: Sendable {
                         try manager.removeItem(atPath: path)
                     }
                     report.deleted += item.bytes
-                } else if item.kind.deletesPermanently {
+                } else if skipTrash, item.isSafe {
                     try manager.removeItem(atPath: item.path)
                     report.deleted += item.bytes
                 } else {
-                    try manager.trashItem(at: URL(fileURLWithPath: item.path), resultingItemURL: nil)
+                    try remover.trash(item.path)
                     report.trashed += item.bytes
                 }
                 report.removed.insert(item.path)
@@ -335,7 +444,7 @@ public struct LargeArea: Identifiable, Sendable {
         (L("Android emülatörleri"), "~/.android/avd", L("Android Studio, Device Manager üzerinden silinir. İçindeki uygulama verisi de gider.")),
         ("Android SDK", "~/Library/Android/sdk", L("Eski NDK ve sistem imajları SDK Manager üzerinden kaldırılır.")),
         (L("iOS simülatörleri"), "~/Library/Developer/CoreSimulator", L("Xcode, Devices and Simulators üzerinden kullanılmayanı sil.")),
-        ("Xcode DerivedData", "~/Library/Developer/Xcode/DerivedData", L("Derleme çıktısı. Xcode kapalıyken silinebilir, yeniden oluşur.")),
+        (L("Docker verisi"), "~/Library/Containers/com.docker.docker", L("İmajlar, konteynerler ve veritabanları. Docker açıkken docker system prune ile kullanılmayanı temizle.")),
         (L(".NET (sistem)"), "/usr/local/share/dotnet", L("Eski SDK ve paket sürümleri birikir. Microsoft'un dotnet-core-uninstall aracıyla kaldır.")),
         (L(".NET (kullanıcı)"), "~/.dotnet", L("Sistemdeki .NET ile çift kurulum olabilir. dotnet --info hangisinin kullanıldığını gösterir.")),
         (L("Adobe ortak dosyaları"), "/Library/Application Support/Adobe", L("Adobe kullanmıyorsan Creative Cloud kaldırıcısını çalıştır.")),
